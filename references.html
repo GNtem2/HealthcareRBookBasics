@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>References – Healthcare R Book Part1</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./metaanalysis_mirror.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./references.html">References</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Healthcare R Book Part1</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Wrangling</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling-images_mirror.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Medical Images</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling-signal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Signal processing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Python</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./statistics_mirror.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./metaanalysis_mirror.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Metaanalysis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">References</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-pmid31593277" class="csl-entry" role="listitem">
+Aboumatar, H., and R. A. Wise. 2019. <span>“<span class="nocase"><span>N</span>otice of <span>R</span>etraction.
+<span>A</span>boumatar et al. <span>E</span>ffect of a
+<span>P</span>rogram <span>C</span>ombining <span>T</span>ransitional
+<span>C</span>are and <span>L</span>ong-term
+<span>S</span>elf-management <span>S</span>upport on
+<span>O</span>utcomes of <span>H</span>ospitalized <span>P</span>atients
+<span>W</span>ith <span>C</span>hronic <span>O</span>bstructive
+<span>P</span>ulmonary <span>D</span>isease: <span>A</span>
+<span>R</span>andomized <span>C</span>linical <span>T</span>rial.
+<span>J</span><span>A</span><span>M</span><span>A</span>.
+2018;320(22):2335-2343</span>.”</span> <em>JAMA</em> 322 (14): 1417–18.
+</div>
+<div id="ref-pmid19385016" class="csl-entry" role="listitem">
+<span>“Atlas-Based Whole Brain White Matter Analysis Using Large
+Deformation Diffeomorphic Metric Mapping: Application to Normal Elderly
+and Alzheimer’s Disease Participants.”</span> 2009. <em>Neuroimage</em>
+46 (2): 486–99. <a href="https://doi.org/10.1016/j.neuroimage.2009.01.002">https://doi.org/10.1016/j.neuroimage.2009.01.002</a>.
+</div>
+<div id="ref-pmid29387889" class="csl-entry" role="listitem">
+Aung T, Kromhout D, Halsey J. 2018. <span>“Associations of Omega-3 Fatty
+Acid Supplement Use with Cardiovascular Disease Risks: Meta-Analysis of
+10 Trials Involving 77 917 Individuals.”</span> <em>Jama Cardiol</em>,
+March. <a href="https://doi.org/doi: 10.1001/jamacardio.2017.5205">https://doi.org/doi:
+10.1001/jamacardio.2017.5205</a>.
+</div>
+<div id="ref-doi10.1136/ebmental-2019-300117" class="csl-entry" role="listitem">
+Balduzzi, Sara, Gerta Rücker, and Guido Schwarzer. 2019. <span>“How to
+Perform a Meta-Analysis with <span>R</span>: A Practical
+Tutorial.”</span> <em>Evidence-Based Mental Health</em>, no. 22: 153–60.
+</div>
+<div id="ref-pmid25517348" class="csl-entry" role="listitem">
+Berkhemer, O. A., P. S. Fransen, D. Beumer, L. A. van den Berg, H. F.
+Lingsma, A. J. Yoo, W. J. Schonewille, et al. 2015. <span>“<span class="nocase"><span>A</span> randomized trial of intraarterial
+treatment for acute ischemic stroke</span>.”</span> <em>N. Engl. J.
+Med.</em> 372 (1): 11–20.
+</div>
+<div id="ref-pmid10700737" class="csl-entry" role="listitem">
+BJ, Biggerstaff. 2000. <span>“Comparing Diagnostic Tests: A Simple
+Graphic Using Likelihood Ratios.”</span> <em>Stat Med</em> 19 (March):
+649–63. <a href="https://doi.org/10.1002/(sici)1097-0258(20000315)19:5<649::aid-sim371>3.0.co;2-h">https://doi.org/10.1002/(sici)1097-0258(20000315)19:5&lt;649::aid-sim371&gt;3.0.co;2-h</a>.
+</div>
+<div id="ref-pmid25671797" class="csl-entry" role="listitem">
+Campbell, B. C., P. J. Mitchell, T. J. Kleinig, H. M. Dewey, L.
+Churilov, N. Yassi, B. Yan, et al. 2015. <span>“<span class="nocase"><span>E</span>ndovascular therapy for ischemic stroke
+with perfusion-imaging selection</span>.”</span> <em>N. Engl. J.
+Med.</em> 372 (11): 1009–18.
+</div>
+<div id="ref-10.1001/jamanetworkopen.2019.18040" class="csl-entry" role="listitem">
+Centor, Robert M., Rabih Geha, and Reza Manesh. 2019. <span>“<span class="nocase">The Pursuit of Diagnostic Excellence</span>.”</span>
+<em>JAMA Network Open</em> 2 (12): e1918040–40. <a href="https://doi.org/10.1001/jamanetworkopen.2019.18040">https://doi.org/10.1001/jamanetworkopen.2019.18040</a>.
+</div>
+<div id="ref-COHEN1977179" class="csl-entry" role="listitem">
+Cohen, Jacob. 1977. <span>“CHAPTER 6 - Differences Between
+Proportions.”</span> In <em>Statistical Power Analysis for the
+Behavioral Sciences</em>, edited by Jacob Cohen, 179–213. Academic
+Press. https://doi.org/<a href="https://doi.org/10.1016/B978-0-12-179060-8.50011-6">https://doi.org/10.1016/B978-0-12-179060-8.50011-6</a>.
+</div>
+<div id="ref-DECROOCQ2023102912" class="csl-entry" role="listitem">
+Decroocq, Méghane, Carole Frindel, Pierre Rougé, Makoto Ohta, and
+Guillaume Lavoué. 2023. <span>“Modeling and Hexahedral Meshing of
+Cerebral Arterial Networks from Centerlines.”</span> <em>Medical Image
+Analysis</em> 89: 102912. https://doi.org/<a href="https://doi.org/10.1016/j.media.2023.102912">https://doi.org/10.1016/j.media.2023.102912</a>.
+</div>
+<div id="ref-pmid28334314" class="csl-entry" role="listitem">
+Derek B Archer, Stephen A Coombes, David E Vaillancourt. 2018. <span>“A
+Template and Probabilistic Atlas of the Human Sensorimotor Tracts Using
+Diffusion MRI.”</span> <em>Cerebral Cortex</em> 28 (5): 1685--1699. <a href="https://doi.org/10.1093/cercor/bhx066">https://doi.org/10.1093/cercor/bhx066</a>.
+</div>
+<div id="ref-pmid1738016" class="csl-entry" role="listitem">
+Diamond, G. A. 1992. <span>“<span class="nocase"><span>W</span>hat price
+perfection? <span>C</span>alibration and discrimination of clinical
+prediction models</span>.”</span> <em>J Clin Epidemiol</em> 45 (1):
+85–89.
+</div>
+<div id="ref-pmid25781447" class="csl-entry" role="listitem">
+Gopal, A. D., N. R. Desai, T. Tse, and J. S. Ross. 2015. <span>“<span class="nocase"><span>R</span>eporting of noninferiority trials in
+<span>C</span>linical<span>T</span>rials.gov and corresponding
+publications</span>.”</span> <em>JAMA</em> 313 (11): 1163–65.
+</div>
+<div id="ref-pmid10474158" class="csl-entry" role="listitem">
+Graf E, Sauerbrei W, Schmoor C. 1999. <span>“Assessment and Comparison
+of Prognostic Classification Schemes for Survival Data.”</span> <em>Stat
+Med</em> 18 (September): 2529–45. <a href="https://doi.org/10.1002/(sici)1097-0258(19990915/30)18:17/18<2529::aid-sim274>3.0.co;2-5">https://doi.org/10.1002/(sici)1097-0258(19990915/30)18:17/18&lt;2529::aid-sim274&gt;3.0.co;2-5</a>.
+</div>
+<div id="ref-10.1093/biomet/81.3.515" class="csl-entry" role="listitem">
+Grambsch, P. M., and T. M. Therneau. 1994. <span>“<span class="nocase">Proportional hazards tests and diagnostics based on
+weighted residuals</span>.”</span> <em>Biometrika</em> 81 (3): 515–26.
+<a href="https://doi.org/10.1093/biomet/81.3.515">https://doi.org/10.1093/biomet/81.3.515</a>.
+</div>
+<div id="ref-pmid7069920" class="csl-entry" role="listitem">
+Harrell FE Jr, Pryor DB, Califf RM. 1982. <span>“Evaluating the Yield of
+Medical Tests.”</span> <em>JAMA</em> 247 (May): 2543–46.
+</div>
+<div id="ref-hastie_09_elements-of.statistical-learning" class="csl-entry" role="listitem">
+Hastie, Trevor, Robert Tibshirani, and Jerome Friedman. 2009. <em>The
+Elements of Statistical Learning: Data Mining, Inference and
+Prediction</em>. 2nd ed. Springer. <a href="http://www-stat.stanford.edu/~tibs/ElemStatLearn/">http://www-stat.stanford.edu/~tibs/ElemStatLearn/</a>.
+</div>
+<div id="ref-pmid9530404" class="csl-entry" role="listitem">
+Holmes CJ, Collins L, Hoge R. 1998. <span>“Enhancement of MR Images
+Using Registration for Signal Averaging.”</span> <em>J Comput Assist
+Tomogr</em> 22: 324–33. <a href="https://doi.org/10.1097/00004728-199803000-00032">https://doi.org/10.1097/00004728-199803000-00032</a>.
+</div>
+<div id="ref-pmid31567003" class="csl-entry" role="listitem">
+Hu, Hu, Y. 2019. <span>“Marine Omega‐3 Supplementation and
+Cardiovascular Disease: An Updated Meta‐analysis of 13 Randomized
+Controlled Trials Involving 127 477 Participants.”</span> <em>JAHA</em>,
+September. https://doi.org/<a href="https://doi.org/10.1161/JAHA.119.013543">https://doi.org/10.1161/JAHA.119.013543</a>.
+</div>
+<div id="ref-pmid15345796" class="csl-entry" role="listitem">
+Ingall, Timothy John, William Michael O’Fallon, Kjell Asplund, Lewis
+Robert Goldfrank, Vicki S. Hertzberg, Thomas Arthur Louis, and Teresa J.
+Hengy Christianson. 2004. <span>“Findings from the Reanalysis of the
+NINDS Tissue Plasminogen Activator for Acute Ischemic Stroke Treatment
+Trial.”</span> <em>Stroke</em> 35 (10): 2418–24. <a href="https://doi.org/10.1161/01.STR.0000140891.70547.56">https://doi.org/10.1161/01.STR.0000140891.70547.56</a>.
+</div>
+<div id="ref-pmid33250548" class="csl-entry" role="listitem">
+J, Muschelli. 2020. <span>“ROC and AUC with a Binary Predictor: A
+Potentially Misleading Metric.”</span> <em>J Classif</em> 37 (October):
+696–708. <a href="https://doi.org/10.1007/s00357-019-09345-1">https://doi.org/10.1007/s00357-019-09345-1</a>.
+</div>
+<div id="ref-pmid8309035" class="csl-entry" role="listitem">
+Jaeschke, R., G. H. Guyatt, and D. L. Sackett. 1994. <span>“<span class="nocase"><span>U</span>sers’ guides to the medical literature.
+<span>I</span><span>I</span><span>I</span>. <span>H</span>ow to use an
+article about a diagnostic test. <span>B</span>. <span>W</span>hat are
+the results and will they help me in caring for my patients?
+<span>T</span>he <span>E</span>vidence-<span>B</span>ased
+<span>M</span>edicine <span>W</span>orking
+<span>G</span>roup</span>.”</span> <em>JAMA</em> 271 (9): 703–7.
+</div>
+<div id="ref-doi10.1038/s41467-023-42931-x" class="csl-entry" role="listitem">
+K. Mehta, J. Ogden, B. Ljungquist, and G. A. Ascoli. 2023. <span>“Online
+Conversion of Reconstructed Neural Morphologies into Standardized SWC
+Format.”</span> <em>Nature Communications</em> 14: 7429. <a href="https://doi.org/10.1038/s41467-023-42931-x">https://doi.org/10.1038/s41467-023-42931-x</a>.
+</div>
+<div id="ref-10.1186/1745-6215-15-139" class="csl-entry" role="listitem">
+Kahan, Jairath, B. C. 2014. <span>“The Risks and Rewards of Covariate
+Adjustment in Randomized Trials: An Assessment of 12 Outcomes from 8
+Studies.”</span> <em>Trials</em> 15: 139. <a href="https://doi.org/10.1186/1745-6215-15-139">https://doi.org/10.1186/1745-6215-15-139</a>.
+</div>
+<div id="ref-pmid26080342" class="csl-entry" role="listitem">
+Kaji, A. H., and R. J. Lewis. 2015. <span>“<span class="nocase"><span>N</span>oninferiority <span>T</span>rials:
+<span>I</span>s a <span>N</span>ew <span>T</span>reatment
+<span>A</span>lmost as <span>E</span>ffective as
+<span>A</span>nother?</span>”</span> <em>JAMA</em> 313 (23): 2371–72.
+</div>
+<div id="ref-pmid26778046" class="csl-entry" role="listitem">
+Kempster, P. A., C. A. McLean, and T. G. Phan. 2016. <span>“<span class="nocase"><span>T</span>en year clinical experience with stroke and
+cerebral vasculitis</span>.”</span> <em>J Clin Neurosci</em> 27 (May):
+119–25.
+</div>
+<div id="ref-doi:10.1161/JAHA.123.032471" class="csl-entry" role="listitem">
+Lim, Andy, Henry Ma, S. Claiborne Johnston, Shaloo Singhal, Subramanian
+Muthusamy, Yongjun Wang, Yuesong Pan, et al. 2024. <span>“Ninety‐day
+Stroke Recurrence in Minor Stroke: Systematic Review and Meta‐analysis
+of Trials and Observational Studies.”</span> <em>Journal of the American
+Heart Association</em> 13 (9): e032471. <a href="https://doi.org/10.1161/JAHA.123.032471">https://doi.org/10.1161/JAHA.123.032471</a>.
+</div>
+<div id="ref-10.1001/jamanetworkopen.2024.11735" class="csl-entry" role="listitem">
+Lim, Andy, Henry Ma, John Ly, Shaloo Singhal, Yuesong Pan, Yongjun Wang,
+S. Claiborne Johnston, and Thanh G. Phan. 2024. <span>“Comparison of
+Dual Antiplatelet Therapies for Minor, Nondisabling, Acute Ischemic
+Stroke: A Bayesian Network Meta-Analysis.”</span> <em>JAMA Network
+Open</em> 7 (5): e2411735–35. <a href="https://doi.org/10.1001/jamanetworkopen.2024.11735">https://doi.org/10.1001/jamanetworkopen.2024.11735</a>.
+</div>
+<div id="ref-LONGATO2020103496" class="csl-entry" role="listitem">
+Longato, Enrico, Martina Vettoretti, and Barbara Di Camillo. 2020.
+<span>“A Practical Perspective on the Concordance Index for the
+Evaluation and Selection of Prognostic Time-to-Event Models.”</span>
+<em>Journal of Biomedical Informatics</em> 108: 103496.
+https://doi.org/<a href="https://doi.org/10.1016/j.jbi.2020.103496">https://doi.org/10.1016/j.jbi.2020.103496</a>.
+</div>
+<div id="ref-pmid32404155" class="csl-entry" role="listitem">
+Ludwig, L., P. Darmon, and B Guerci. 2020. <span>“<span class="nocase">Computing and interpreting the Number Needed to Treat for
+Cardiovascular Outcomes Trials:Perspective on GLP-1 RA and SGLT-2i
+therapies</span>.”</span> <em>Cardiovasc Diabetol</em>, May. <a href="https://doi.org/10.1186/s12933-020-01034-3">https://doi.org/10.1186/s12933-020-01034-3</a>.
+</div>
+<div id="ref-doi:10.1177/0962280216669183" class="csl-entry" role="listitem">
+Luo, Dehui, Xiang Wan, Jiming Liu, and Tiejun Tong. 2018.
+<span>“Optimally Estimating the Sample Mean from the Sample Size,
+Median, Mid-Range, and/or Mid-Quartile Range.”</span> <em>Statistical
+Methods in Medical Research</em> 27 (6): 1785–805. <a href="https://doi.org/10.1177/0962280216669183">https://doi.org/10.1177/0962280216669183</a>.
+</div>
+<div id="ref-10.1001/jamaneurol.2024.2882" class="csl-entry" role="listitem">
+Maarse, Moniek, David J. Seiffge, David J. Werring, Lucas V. A. Boersma,
+STR-OAC LAAO Group, CROMIS-2 RAF RAF-DOAC, and Verona Registry. 2024.
+<span>“Left Atrial Appendage Occlusion Vs Standard of Care After
+Ischemic Stroke Despite Anticoagulation.”</span> <em>JAMA Neurology</em>
+81 (11): 1150–58. <a href="https://doi.org/10.1001/jamaneurol.2024.2882">https://doi.org/10.1001/jamaneurol.2024.2882</a>.
+</div>
+<div id="ref-pmid12614141" class="csl-entry" role="listitem">
+Marx, Heiner C, Arthur. Bucher. 2003. <span>“Numbers Needed to Treat
+Derived from Meta-Analysis: A Word of Caution.”</span> <em>BMJ
+Evidence-Based Medicine</em> 8 (2): 36–37. <a href="https://doi.org/10.1136/ebm.8.2.36">https://doi.org/10.1136/ebm.8.2.36</a>.
+</div>
+<div id="ref-pmid29912013" class="csl-entry" role="listitem">
+Mathur MB, Riddell CA, Ding P. 2018. <span>“Web Site and r Package for
+Computing e-Values.”</span> <em>Epidemiology</em>, e45–47. <a href="https://doi.org/10.1097/EDE.0000000000000864">https://doi.org/10.1097/EDE.0000000000000864</a>.
+</div>
+<div id="ref-pmid11545704" class="csl-entry" role="listitem">
+Mazziotta J, Evans A, Toga A. 2001. <span>“A Probabilistic Atlas and
+Reference System for the Human Brain: International Consortium for Brain
+Mapping (ICBM).”</span> <em>Philos Trans R Soc Lond B Biol Sci</em> 356
+(1412): 1293–1322. <a href="https://doi.org/10.1098/rstb.2001.0915">https://doi.org/10.1098/rstb.2001.0915</a>.
+</div>
+<div id="ref-McGrath01102024" class="csl-entry" role="listitem">
+McGrath, Owen, and Kevin Burke. 2024. <span>“Binomial Confidence
+Intervals for Rare Events: Importance of Defining Margin of Error
+Relative to Magnitude of Proportion.”</span> <em>The American
+Statistician</em> 78 (4): 437–49. <a href="https://doi.org/10.1080/00031305.2024.2350445">https://doi.org/10.1080/00031305.2024.2350445</a>.
+</div>
+<div id="ref-pmid36412105" class="csl-entry" role="listitem">
+McGrath, Sean, Stephan Katzenschlager, Alexander J. Zimmer, Alexander
+Seitel, Russell J. Steele, and Andrea Benedetti. 2022. <span>“Standard
+Error Estimation in Meta-Analysis of Studies Reporting Medians.”</span>
+<em>Statistical Methods in Medical Research</em> 32: 373–88. <a href="https://doi.org/10.1177/09622802221139233">https://doi.org/10.1177/09622802221139233</a>.
+</div>
+<div id="ref-doi:10.1177/0962280219889080" class="csl-entry" role="listitem">
+McGrath, Sean, XiaoFei Zhao, Russell Steele, Brett D. Thombs, Andrea
+Benedetti, the DEPRESsion Screening Data (DEPRESSD) Collaboration,
+Brooke Levis, et al. 2020. <span>“Estimating the Sample Mean and
+Standard Deviation from Commonly Reported Quantiles in
+Meta-Analysis.”</span> <em>Statistical Methods in Medical Research</em>
+29 (9): 2520–37. <a href="https://doi.org/10.1177/0962280219889080">https://doi.org/10.1177/0962280219889080</a>.
+</div>
+<div id="ref-pmid8210827" class="csl-entry" role="listitem">
+Moses, L. E., D. Shapiro, and B. Littenberg. 1993. <span>“<span class="nocase"><span>C</span>ombining independent studies of a
+diagnostic test into a summary
+<span>R</span><span>O</span><span>C</span> curve: data-analytic
+approaches and some additional considerations</span>.”</span> <em>Stat
+Med</em> 12 (14): 1293–1316.
+</div>
+<div id="ref-pmid28579970" class="csl-entry" role="listitem">
+Phan, T. G., B. B. Clissold, H. Ma, J. V. Ly, and V. Srikanth. 2017.
+<span>“<span class="nocase"><span>P</span>redicting
+<span>D</span>isability after <span>I</span>schemic <span>S</span>troke
+<span>B</span>ased on <span>C</span>omorbidity <span>I</span>ndex and
+<span>S</span>troke <span>S</span>everity-<span>F</span>rom the
+<span>V</span>irtual <span>I</span>nternational <span>S</span>troke
+<span>T</span>rials <span>A</span>rchive-<span>A</span>cute
+<span>C</span>ollaboration</span>.”</span> <em>Front Neurol</em> 8: 192.
+</div>
+<div id="ref-pmid26796056" class="csl-entry" role="listitem">
+Phan, T. G., B. Clissold, J. Ly, H. Ma, C. Moran, V. Srikanth, K. R.
+Lees, et al. 2016. <span>“<span class="nocase"><span>S</span>troke
+<span>S</span>everity and <span>C</span>omorbidity <span>I</span>ndex
+for <span>P</span>rediction of <span>M</span>ortality after
+<span>I</span>schemic <span>S</span>troke from the <span>V</span>irtual
+<span>I</span>nternational <span>S</span>troke <span>T</span>rials
+<span>A</span>rchive-<span>A</span>cute
+<span>C</span>ollaboration</span>.”</span> <em>J Stroke Cerebrovasc
+Dis</em> 25 (4): 835–42.
+</div>
+<div id="ref-pmid16931782" class="csl-entry" role="listitem">
+Phan, T. G., G. A. Donnan, S. M. Davis, and G. Byrnes. 2006.
+<span>“<span class="nocase"><span>P</span>roof-of-principle phase
+<span>I</span><span>I</span> <span>M</span><span>R</span><span>I</span>
+studies in stroke: sample size estimates from dichotomous and continuous
+data</span>.”</span> <em>Stroke</em> 37 (10): 2521–25.
+</div>
+<div id="ref-pmid16504541" class="csl-entry" role="listitem">
+Phan, T. G., G. A. Donnan, M. Koga, L. A. Mitchell, M. Molan, G. Fitt,
+W. Chong, M. Holt, and D. C. Reutens. 2006. <span>“<span class="nocase"><span>T</span>he
+<span>A</span><span>S</span><span>P</span><span>E</span><span>C</span><span>T</span><span>S</span>
+template is weighted in favor of the striatocapsular
+region</span>.”</span> <em>Neuroimage</em> 31 (2): 477–81.
+</div>
+<div id="ref-pmid31272327" class="csl-entry" role="listitem">
+Phan, T. G., N. Krishnadas, V. W. Y. Lai, M. Batt, L. A. Slater, R. V.
+Chandra, V. Srikanth, and H. Ma. 2019. <span>“<span class="nocase"><span>M</span>eta-<span>A</span>nalysis of
+<span>A</span>ccuracy of the <span>S</span>pot <span>S</span>ign for
+<span>P</span>redicting <span>H</span>ematoma <span>G</span>rowth and
+<span>C</span>linical <span>O</span>utcomes</span>.”</span>
+<em>Stroke</em> 50 (8): 2030–36.
+</div>
+<div id="ref-pmid34163420" class="csl-entry" role="listitem">
+Phan TG, Singhal S, Clissold B. 2021. <span>“Network Mapping of Time to
+Antithrombotic Therapy Among Patients with Ischemic Stroke and Transient
+Ischemic Attack (TIA).”</span> <em>Front Neurol</em> 12: 651869. <a href="https://doi.org/10.3389/fneur.2021.651869">https://doi.org/10.3389/fneur.2021.651869</a>.
+</div>
+<div id="ref-pmid16168343" class="csl-entry" role="listitem">
+Reitsma, J. B., A. S. Glas, A. W. Rutjes, R. J. Scholten, P. M. Bossuyt,
+and A. H. Zwinderman. 2005. <span>“<span class="nocase"><span>B</span>ivariate analysis of sensitivity and
+specificity produces informative summary measures in diagnostic
+reviews</span>.”</span> <em>J Clin Epidemiol</em> 58 (10): 982–90.
+</div>
+<div id="ref-doi10.1007/978-3-319-65355-6" class="csl-entry" role="listitem">
+Rodriguez-Linares, Leandro, Xose Vila, Maria Jose Lado, Arturo Mendez,
+Abraham Otero, and Constantino Antonio Garcia. 2017. <em>Heart Rate
+Variability Analysis with the r Package RHRV</em>. Use r! Springer.
+https://doi.org/<a href="https://doi.org/	10.1007/978-3-319-65355-6">
+10.1007/978-3-319-65355-6</a>.
+</div>
+<div id="ref-pmid24314264" class="csl-entry" role="listitem">
+Royston, Parmar, P. 2013. <span>“Restricted Mean Survival Time: An
+Alternative to the Hazard Ratio for the Design and Analysis of
+Randomized Trials with a Time-to-Event Outcome.”</span> <em>BMC Med Res
+Methodol</em> 13. <a href="https://doi.org/10.1186/1471-2288-13-152">https://doi.org/10.1186/1471-2288-13-152</a>.
+</div>
+<div id="ref-pmid26080338" class="csl-entry" role="listitem">
+Salminen, P., H. Paajanen, T. Rautio, P. Nordstrom, M. Aarnio, T.
+Rantanen, R. Tuominen, et al. 2015. <span>“<span class="nocase"><span>A</span>ntibiotic <span>T</span>herapy vs
+<span>A</span>ppendectomy for <span>T</span>reatment of
+<span>U</span>ncomplicated <span>A</span>cute <span>A</span>ppendicitis:
+<span>T</span>he
+<span>A</span><span>P</span><span>P</span><span>A</span><span>C</span>
+<span>R</span>andomized <span>C</span>linical
+<span>T</span>rial</span>.”</span> <em>JAMA</em> 313 (23): 2340–48.
+</div>
+<div id="ref-pmid12111876" class="csl-entry" role="listitem">
+SD, Walter. 2002. <span>“Properties of the Summary Receiver Operating
+Characteristic (SROC) Curve for Diagnostic Test Data.”</span> <em>Stat
+Med</em> 21: 1237–56. <a href="https://doi.org/10.1002/sim.1099">https://doi.org/10.1002/sim.1099</a>.
+</div>
+<div id="ref-pmid30577087" class="csl-entry" role="listitem">
+Seneviratne, U., Z. M. Low, Z. X. Low, A. Hehir, S. Paramaswaran, M.
+Foong, H. Ma, and T. G. Phan. 2019. <span>“<span class="nocase"><span>M</span>edical health care utilization cost of
+patients presenting with psychogenic nonepileptic
+seizures</span>.”</span> <em>Epilepsia</em> 60 (2): 349–57.
+</div>
+<div id="ref-pmid37161735" class="csl-entry" role="listitem">
+Shi, Jiandong, Dehui Luo, Xiang Wan, Yue Liu, Jiming Liu, Zhaoxiang
+Bian, and Tiejun Tong. 2023. <span>“Detecting the Skewness of Data from
+the Five-Number Summary and Its Application in Meta-Analysis.”</span>
+<em>Statistical Methods in Medical Research</em> 32 (7): 1338–60. <a href="https://doi.org/10.1177/09622802231172043">https://doi.org/10.1177/09622802231172043</a>.
+</div>
+<div id="ref-doi10.1001/jamaneurol.2020.0678" class="csl-entry" role="listitem">
+Signori, Alessio, Fabio Pellegrini, Francesca Bovis, Luca Carmisciano,
+Carl de Moor, and Maria Pia Sormani. 2020. <span>“<span class="nocase">Comparison of Placebos and Propensity Score Adjustment in
+Multiple Sclerosis Nonrandomized Studies</span>.”</span> <em>JAMA
+Neurology</em>, April. <a href="https://doi.org/10.1001/jamaneurol.2020.0678">https://doi.org/10.1001/jamaneurol.2020.0678</a>.
+</div>
+<div id="ref-doi:10.1161/SVIN.123.001145" class="csl-entry" role="listitem">
+Slater, Lee‐Anne, Nandhini Ravintharan, Stacy Goergen, Ronil Chandra,
+Hamed Asadi, Julian Maingard, Ahilan Kuganesan, et al. 2024.
+<span>“&lt;I&gt;RapidAI&lt;/i&gt; Compared with Human Readers of Acute
+Stroke Imaging for Detection of Intracranial Vessel Occlusion.”</span>
+<em>Stroke: Vascular and Interventional Neurology</em> 4 (2): e001145.
+<a href="https://doi.org/10.1161/SVIN.123.001145">https://doi.org/10.1161/SVIN.123.001145</a>.
+</div>
+<div id="ref-pmid10356018" class="csl-entry" role="listitem">
+Smeeth, A. Ebrahim, L. Haines. 1999. <span>“<span class="nocase">Numbers
+needed to treat derived from meta-analyses–sometimes informative,
+usually misleading</span>.”</span> <em>BMJ</em> 318: 1548–51. <a href="https://doi.org/10.1136/bmj.318.7197.1548">https://doi.org/10.1136/bmj.318.7197.1548</a>.
+</div>
+<div id="ref-pmid32167523" class="csl-entry" role="listitem">
+Stensrud, M. J., and M. A. Hernan. 2020. <span>“<span class="nocase"><span>W</span>hy <span>T</span>est for
+<span>P</span>roportional <span>H</span>azards?</span>”</span>
+<em>JAMA</em>, March.
+</div>
+<div id="ref-pmid1143310" class="csl-entry" role="listitem">
+TJ, Fagan. 1975. <span>“Nomogram for Bayes’s Theorem.”</span> <em>N Engl
+J Med</em> 293 (July): 257. <a href="https://doi.org/10.1056/NEJM197507312930513">https://doi.org/10.1056/NEJM197507312930513</a>.
+</div>
+<div id="ref-pmid11771995" class="csl-entry" role="listitem">
+Tzourio-Mazoyer N, Papathanassiou D, Landeau B. 2002. <span>“Automated
+Anatomical Labeling of Activations in SPM Using a Macroscopic Anatomical
+Parcellation of the MNI MRI Single-Subject Brain.”</span>
+<em>Neuroimage</em> 15 (1): 273–89. <a href="https://doi.org/10.1006/nimg.2001.0978">https://doi.org/10.1006/nimg.2001.0978</a>.
+</div>
+<div id="ref-pmid28693043" class="csl-entry" role="listitem">
+VanderWeele TJ, Ding P. 2017. <span>“Sensitivity Analysis in
+Observational Research: Introducing the e-Value.”</span> <em>Ann Intern
+Med</em> 167 (August): 268–74. <a href="https://doi.org/10.7326/M16-2607">https://doi.org/10.7326/M16-2607</a>.
+</div>
+<div id="ref-JSSv036i03" class="csl-entry" role="listitem">
+Viechtbauer, Wolfgang. 2010. <span>“Conducting Meta-Analyses in r with
+the Metafor Package.”</span> <em>Journal of Statistical Software</em> 36
+(3): 1–48. <a href="https://doi.org/10.18637/jss.v036.i03">https://doi.org/10.18637/jss.v036.i03</a>.
+</div>
+<div id="ref-pmid25524443" class="csl-entry" role="listitem">
+Wan, Wang, X. 2014. <span>“Estimating the Sample Mean and Standard
+Deviation from the Sample Size, Median, Range and/or Interquartile
+Range.”</span> <em>BMC Med Res Methodol</em>, December.
+https://doi.org/<a href="https://doi.org/10.1186/1471-2288-14-135">https://doi.org/10.1186/1471-2288-14-135</a>.
+</div>
+<div id="ref-doi:10.1056/NEJMsr077003" class="csl-entry" role="listitem">
+Wang, Rui, Stephen W. Lagakos, James H. Ware, David J. Hunter, and
+Jeffrey M. Drazen. 2007. <span>“Statistics in Medicine — Reporting of
+Subgroup Analyses in Clinical Trials.”</span> <em>New England Journal of
+Medicine</em> 357 (21): 2189–94. <a href="https://doi.org/10.1056/NEJMsr077003">https://doi.org/10.1056/NEJMsr077003</a>.
+</div>
+<div id="ref-Wickham2016" class="csl-entry" role="listitem">
+Wickham, Hadley. 2016. <em>Ggplot2: Elegant Graphics for Data
+Analysis</em>. Springer-Verlag New York. <a href="https://ggplot2.tidyverse.org">https://ggplot2.tidyverse.org</a>.
+</div>
+<div id="ref-Wickham2019" class="csl-entry" role="listitem">
+———. 2019. 2nd ed. Chapman &amp; Hall/CRC the r Series. Chapman;
+Hall/CRC; 2 edition (May 30, 2019).
+</div>
+<div id="ref-wilson1927" class="csl-entry" role="listitem">
+Wilson, Edwin B. 1927. <span>“Probable Inference, the Law of Succession,
+and Statistical Inference.”</span> <em>Journal of the American
+Statistical Association</em> 22 (158): 209–12.
+</div>
+<div id="ref-10.1111/j.1467-9868.2005.00503.x" class="csl-entry" role="listitem">
+Zou, Hui, and Trevor Hastie. 2005. <span>“Regularization and Variable
+Selection via the Elastic Net.”</span> <em>Journal of the Royal
+Statistical Society Series B: Statistical Methodology</em> 67 (2):
+301–20. <a href="https://doi.org/10.1111/j.1467-9868.2005.00503.x">https://doi.org/10.1111/j.1467-9868.2005.00503.x</a>.
+</div>
+</div>
+
+
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./metaanalysis_mirror.html" class="pagination-link" aria-label="Metaanalysis">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Metaanalysis</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

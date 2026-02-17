@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; Metaanalysis – Healthcare R Book Part1</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./references.html" rel="next">
+<link href="./statistics_mirror.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="site_libs/htmlwidgets-1.6.2/htmlwidgets.js"></script>
+
+<script src="site_libs/viz-1.8.2/viz.js"></script>
+
+<link href="site_libs/DiagrammeR-styles-0.2/styles.css" rel="stylesheet">
+
+<script src="site_libs/grViz-binding-1.0.10/grViz.js"></script>
+
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./metaanalysis_mirror.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Metaanalysis</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Healthcare R Book Part1</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Data Wrangling</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling-images_mirror.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Medical Images</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling-signal.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Signal processing</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./data-wrangling-python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Python</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./statistics_mirror.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./metaanalysis_mirror.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Metaanalysis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#quality-of-study" id="toc-quality-of-study" class="nav-link active" data-scroll-target="#quality-of-study"><span class="header-section-number">7.0.1</span> Quality of study</a></li>
+  <li><a href="#prisma" id="toc-prisma" class="nav-link" data-scroll-target="#prisma"><span class="header-section-number">7.0.2</span> PRISMA</a></li>
+  <li><a href="#conversion-of-median-to-mean" id="toc-conversion-of-median-to-mean" class="nav-link" data-scroll-target="#conversion-of-median-to-mean"><span class="header-section-number">7.0.3</span> Conversion of median to mean</a></li>
+  <li><a href="#fixed-versus-random-effect-model" id="toc-fixed-versus-random-effect-model" class="nav-link" data-scroll-target="#fixed-versus-random-effect-model"><span class="header-section-number">7.0.4</span> Fixed versus random effect model</a></li>
+  <li><a href="#metaanalysis-of-proportion" id="toc-metaanalysis-of-proportion" class="nav-link" data-scroll-target="#metaanalysis-of-proportion"><span class="header-section-number">7.0.5</span> Metaanalysis of proportion</a></li>
+  <li><a href="#metaanalysis-of-continuous-data" id="toc-metaanalysis-of-continuous-data" class="nav-link" data-scroll-target="#metaanalysis-of-continuous-data"><span class="header-section-number">7.0.6</span> Metaanalysis of continuous data</a></li>
+  <li><a href="#univariate-metaanalysis" id="toc-univariate-metaanalysis" class="nav-link" data-scroll-target="#univariate-metaanalysis"><span class="header-section-number">7.0.7</span> Univariate metaanalysis</a></li>
+  <li><a href="#bivariate-metaanalysis" id="toc-bivariate-metaanalysis" class="nav-link" data-scroll-target="#bivariate-metaanalysis"><span class="header-section-number">7.0.8</span> Bivariate Metaanalysis</a></li>
+  <li><a href="#metaanalysis-of-clinical-trial." id="toc-metaanalysis-of-clinical-trial." class="nav-link" data-scroll-target="#metaanalysis-of-clinical-trial."><span class="header-section-number">7.0.9</span> Metaanalysis of clinical trial.</a></li>
+  <li><a href="#metaregression" id="toc-metaregression" class="nav-link" data-scroll-target="#metaregression"><span class="header-section-number">7.0.10</span> Metaregression</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Metaanalysis</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>During journal club, junior doctors are often taught about the importance of metaanalysis. It is worth knowing how to perform a metaanalysis in order to critique the study. This is an important issue as the junior doctor is supervised by someone who a content expert but not necessarily a method expert. Metaanalysis can be performed for clinical trials, cohort studies or diagnostic studies. As an example, it is not well known outside of statistics journal that the bivariate analysis is the preferred method to evaluate diagnostic studies <span class="citation" data-cites="pmid16168343">(<a href="references.html#ref-pmid16168343" role="doc-biblioref">Reitsma et al. 2005</a>)</span>. By contrast, the majority of metaanalysis of diagnostic studies uses the univariate method of Moses and Littenberg <span class="citation" data-cites="pmid8210827">(<a href="references.html#ref-pmid8210827" role="doc-biblioref">Moses, Shapiro, and Littenberg 1993</a>)</span>. This issue will be expanded below.</p>
+<section id="quality-of-study" class="level3" data-number="7.0.1">
+<h3 data-number="7.0.1" class="anchored" data-anchor-id="quality-of-study"><span class="header-section-number">7.0.1</span> Quality of study</h3>
+<p>All studies require evaluation of the quality of the individual studies. This can be done with the QUADAS2 tool, available at <a href="https://annals.org/aim/fullarticle/474994/quadas-2-revised-tool-quality-assessment-diagnostic-accuracy-studies." class="uri">https://annals.org/aim/fullarticle/474994/quadas-2-revised-tool-quality-assessment-diagnostic-accuracy-studies.</a></p>
+</section>
+<section id="prisma" class="level3" data-number="7.0.2">
+<h3 data-number="7.0.2" class="anchored" data-anchor-id="prisma"><span class="header-section-number">7.0.2</span> PRISMA</h3>
+<p>The PRISMA statement is useful for understanding the search strategy and the papers removed and retained in the metaanalysis. An example of generating the statement is provided below in R. The example given here is from a paper on the use of spot sign to predict enlargment of intracerebral hemorrhage <span class="citation" data-cites="pmid31272327">(<a href="references.html#ref-pmid31272327" role="doc-biblioref">Phan et al. 2019</a>)</span>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(PRISMAstatement)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">#example from Spot sign paper. Stroke 2019</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">prisma</span>(<span class="at">found =</span> <span class="dv">193</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">found_other =</span> <span class="dv">27</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">no_dupes =</span> <span class="dv">141</span>, </span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">screened =</span> <span class="dv">141</span>, </span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">screen_exclusions =</span> <span class="dv">3</span>, </span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">full_text =</span> <span class="dv">138</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">full_text_exclusions =</span> <span class="dv">112</span>, </span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">qualitative =</span> <span class="dv">26</span>, </span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">quantitative =</span> <span class="dv">26</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">800</span>, <span class="at">height =</span> <span class="dv">800</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="grViz html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-bfb001a3e47af141b6d4" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-bfb001a3e47af141b6d4">{"x":{"diagram":"digraph prisma {\n    node [shape=\"box\", fontsize = 10];\n    graph [splines=ortho, nodesep=1, dpi = 72]\n    a -> nodups;\n    b -> nodups;\n    a [label=\"Records identified through\ndatabase searching\n(n = 193)\"];\n    b [label=\"Additional records identified\nthrough other sources\n(n = 27)\"]\n    nodups -> incex;\n    nodups [label=\"Records after duplicates removed\n(n = 141)\"];\n    incex -> {ex; ft}\n    incex [label=\"Records screened\n(n = 141)\"];\n    ex [label=\"Records excluded\n(n = 3)\"];\n    {rank=same; incex ex}\n    ft -> {qual; ftex};\n    ft [label=\"Full-text articles assessed\nfor eligibility\n(n = 138)\"];\n    {rank=same; ft ftex}\n    ftex [label=\"Full-text articles excluded,\nwith reasons\n(n = 112)\"];\n    qual -> quant\n    qual [label=\"Studies included in qualitative synthesis\n(n = 26)\"];\n    quant [label=\"Studies included in\nquantitative synthesis\n(meta-analysis)\n(n = 26)\"];\n  }","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p>This example of flow diagram is generated using DiagrammeR.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">#https://rich-iannone.github.io/DiagrammeR/graphviz_and_mermaid.html#attributes</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DiagrammeR)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">grViz</span>(<span class="st">"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="st">digraph boxes_and_circles {</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="st">  # a 'graph' statement</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="st">  graph [overlap = true, fontsize = 10]</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="st">  # several 'node' statements</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="st">  node [shape = box,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="st">        fontname = Helvetica]</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="st">  Stroke</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="st">  node [shape = oval,</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="st">        fixedsize = false,</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="st">        color=red,</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="st">        width = 0.9] </span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="st">  Hypertension; 'No Hypertension'</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="st">  </span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="st">  node [shape= circle,</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="st">  fontcolor=red,</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="st">        color=blue,</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="st">        fixedsize=false]</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="st">  Hypokalemia; 'No Hypokalemia'        </span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="st">  # several 'edge' statements</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="st">  edge [arrowhead=diamond]</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="st">  </span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="st">  Stroke-&gt;{Hypertension, 'No Hypertension'}</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="st">  Hypertension-&gt;{Hypokalemia, 'No Hypokalemia'}</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="st">  </span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="st">}</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="grViz html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-9946dd3c879348df712f" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-9946dd3c879348df712f">{"x":{"diagram":"\ndigraph boxes_and_circles {\n\n  # a \"graph\" statement\n  graph [overlap = true, fontsize = 10]\n\n  # several \"node\" statements\n  node [shape = box,\n        fontname = Helvetica]\n  Stroke\n\n  node [shape = oval,\n        fixedsize = false,\n        color=red,\n        width = 0.9] \n  Hypertension; \"No Hypertension\"\n  \n  node [shape= circle,\n  fontcolor=red,\n        color=blue,\n        fixedsize=false]\n\n  Hypokalemia; \"No Hypokalemia\"        \n\n  # several \"edge\" statements\n  edge [arrowhead=diamond]\n  \n  Stroke->{Hypertension, \"No Hypertension\"}\n  Hypertension->{Hypokalemia, \"No Hypokalemia\"}\n  \n}\n\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p>An alternative plot to the diagram above.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="do">## alternative</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">grViz</span>(<span class="st">"digraph flowchart {</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="st">      # node definitions with substituted label text</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="st">      node [fontname = Helvetica, shape = rectangle]        </span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="st">      tab1 [label = '@@1']</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="st">      tab2 [label = '@@2']</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="st">      tab3 [label = '@@3']</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="st">      tab4 [label = '@@4']</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="st">      tab5 [label = '@@5']</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="st"> </span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="st"># edge definitions with the node IDs</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="st">      tab1 -&gt; tab3 </span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="st">      tab1-&gt; tab2 </span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="st">      #tab2-&gt;tab3</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="st">      tab2 -&gt; tab4 </span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="st">      tab2-&gt; tab5;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="st">      }</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="st">      [1]: 'Stroke n=19'</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="st">      [2]: 'Hypertension n=10'</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="st">      [3]: 'No Hypertension n=9'</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="st">      [4]: 'Hypokalemia n=?'</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="st">      [5]: 'No Hypokalemia n=?'</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="st">      "</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div class="grViz html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-e108f75743594fed3514" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-e108f75743594fed3514">{"x":{"diagram":"digraph flowchart {\n      # node definitions with substituted label text\n      node [fontname = Helvetica, shape = rectangle]        \n      tab1 [label = \"Stroke n=19\"]\n      tab2 [label = \"Hypertension n=10\"]\n      tab3 [label = \"No Hypertension n=9\"]\n      tab4 [label = \"Hypokalemia n=?\"]\n      tab5 [label = \"No Hypokalemia n=?\"]\n\n \n# edge definitions with the node IDs\n      tab1 -> tab3 \n      tab1-> tab2 \n      #tab2->tab3\n      tab2 -> tab4 \n      tab2-> tab5;\n      }","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</section>
+<section id="conversion-of-median-to-mean" class="level3" data-number="7.0.3">
+<h3 data-number="7.0.3" class="anchored" data-anchor-id="conversion-of-median-to-mean"><span class="header-section-number">7.0.3</span> Conversion of median to mean</h3>
+<p>One issue with performing metaanalysis is that one paper may report mean and another report median age. The formula for the mean is given by <span class="math inline">\(\frac{a+2m+b}{4}\)</span> where <em>m</em> is the median, <em>a</em> is the upper and <em>b</em> is the lower range <span class="citation" data-cites="pmid25524443">(<a href="references.html#ref-pmid25524443" role="doc-biblioref">Wan 2014</a>)</span>. The variance is given by <span class="math inline">\(S^2=\frac{1}{12}(\frac{(a+2m+b)^2}{4}+{(b-a)^2})\)</span>. This formula requires examination of the data such as the figure to obtain the upper and lower range. These changes are incorporated into <em>meta</em> libray using <em>meatamean</em> function <span class="citation" data-cites="doi10.1136/ebmental-2019-300117">(<a href="references.html#ref-doi10.1136/ebmental-2019-300117" role="doc-biblioref">Balduzzi, Rücker, and Schwarzer 2019</a>)</span>. More recently, investigators suggest to also consider the skewness of the data from the 5 number summary data <span class="citation" data-cites="pmid37161735">(<a href="references.html#ref-pmid37161735" role="doc-biblioref">Shi et al. 2023</a>)</span>. The argument <em>method.mean</em> in function <em>metamean</em> is used to specify the method for estimating the mean. In this case we chose the Luo method for illustration Luo <span class="citation" data-cites="doi:10.1177/0962280216669183">(<a href="references.html#ref-doi:10.1177/0962280216669183" role="doc-biblioref">Luo et al. 2018</a>)</span>. See the help page by typing question mark before <em>metamean</em> for more options.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(meta)  </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'meta' was built under R version 4.3.2</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: metadat</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading 'meta' package (version 7.0-0).
+Type 'help(meta)' for a brief overview.
+Readers of 'Meta-Analysis with R (Use R!)' should install
+older version of 'meta' package: https://tinyurl.com/dt4y5drs</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#NIHSS data from ANGEL large core trial in NEJM 2023 </span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">metamean</span>(<span class="at">q1=</span><span class="dv">4</span>,<span class="at">q3=</span><span class="dv">20</span>,<span class="at">median=</span><span class="dv">16</span>,<span class="at">n=</span><span class="dv">230</span>, <span class="at">method.mean =</span> <span class="st">"Luo"</span>)  </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Number of observations: o = 230
+
+    mean             95%-CI
+ 13.1932 [11.6506; 14.7358]
+
+Details:
+- Untransformed (raw) means</code></pre>
+</div>
+</div>
+<p>Here the same data is used for the McGrath method <span class="citation" data-cites="doi:10.1177/0962280219889080">(<a href="references.html#ref-doi:10.1177/0962280219889080" role="doc-biblioref">McGrath et al. 2020</a>)</span>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">metamean</span>(<span class="at">q1=</span><span class="dv">4</span>,<span class="at">q3=</span><span class="dv">20</span>,<span class="at">median=</span><span class="dv">16</span>,<span class="at">n=</span><span class="dv">230</span>, <span class="at">method.mean =</span> <span class="st">"QE-McGrath"</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Number of observations: o = 230
+
+    mean             95%-CI
+ 13.3333 [11.7907; 14.8759]
+
+Details:
+- Untransformed (raw) means</code></pre>
+</div>
+</div>
+<p>The conversion from median to mean in <em>metafor</em> is performed using <em>conv.fivenum</em> function <span class="citation" data-cites="JSSv036i03">(<a href="references.html#ref-JSSv036i03" role="doc-biblioref">Viechtbauer 2010</a>)</span>. There is an update on the <em>metafor</em> page as well as discussion on alternate approach. The default method of this function is to use the methods by Luo <span class="citation" data-cites="doi:10.1177/0962280216669183">(<a href="references.html#ref-doi:10.1177/0962280216669183" role="doc-biblioref">Luo et al. 2018</a>)</span>, Wan <span class="citation" data-cites="pmid25524443">(<a href="references.html#ref-pmid25524443" role="doc-biblioref">Wan 2014</a>)</span> and Shi <span class="citation" data-cites="pmid37161735">(<a href="references.html#ref-pmid37161735" role="doc-biblioref">Shi et al. 2023</a>)</span></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: Matrix</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: numDeriv</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Loading the 'metafor' package (version 4.2-0). For an
+introduction to the package please type: help(metafor)</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># example data frame</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>EstMean <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">Paper=</span><span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>,<span class="cn">NA</span>), <span class="at">min=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="cn">NA</span>,<span class="dv">2</span>,<span class="cn">NA</span>), <span class="at">q1=</span><span class="fu">c</span>(<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="dv">4</span>,<span class="dv">4</span>,<span class="cn">NA</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">median=</span><span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">6</span>,<span class="dv">6</span>,<span class="cn">NA</span>), <span class="at">q3=</span><span class="fu">c</span>(<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="dv">10</span>,<span class="dv">10</span>,<span class="cn">NA</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">max=</span><span class="fu">c</span>(<span class="dv">12</span>,<span class="dv">14</span>,<span class="cn">NA</span>,<span class="dv">14</span>,<span class="cn">NA</span>),</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>                  <span class="at">mean=</span><span class="fu">c</span>(<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="fl">7.0</span>), <span class="at">sd=</span><span class="fu">c</span>(<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="cn">NA</span>,<span class="fl">4.2</span>),</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>                  <span class="at">n=</span><span class="fu">c</span>(<span class="dv">30</span>,<span class="dv">30</span>,<span class="dv">30</span>,<span class="dv">30</span>,<span class="dv">30</span>))</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>EstMean</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Paper min q1 median q3 max mean  sd  n
+1     1   1 NA      5 NA  12   NA  NA 30
+2     2   2 NA      6 NA  14   NA  NA 30
+3     3  NA  4      6 10  NA   NA  NA 30
+4     4   2  4      6 10  14   NA  NA 30
+5    NA  NA NA     NA NA  NA    7 4.2 30</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>EstMean <span class="ot">&lt;-</span> <span class="fu">conv.fivenum</span>(<span class="at">min=</span>min, <span class="at">q1=</span>q1, <span class="at">median=</span>median, <span class="at">q3=</span>q3, <span class="at">max=</span>max, <span class="at">n=</span>n, <span class="at">data=</span>EstMean)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>EstMean</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Paper min q1 median q3 max     mean       sd  n
+1     1   1 NA      5 NA  12 5.356748 2.695707 30
+2     2   2 NA      6 NA  14 6.475664 2.940771 30
+3     3  NA  4      6 10  NA 6.713000 4.670521 30
+4     4   2  4      6 10  14 6.882074 3.546379 30
+5    NA  NA NA     NA NA  NA 7.000000 4.200000 30</code></pre>
+</div>
+</div>
+<p>The <em>estmeansd</em> library uses quantile estimation method with <em>qe.mean.sd</em> function when the data available are the median and quartile ranges <span class="citation" data-cites="doi:10.1177/0962280219889080">(<a href="references.html#ref-doi:10.1177/0962280219889080" role="doc-biblioref">McGrath et al. 2020</a>)</span> <span class="citation" data-cites="pmid36412105">(<a href="references.html#ref-pmid36412105" role="doc-biblioref">McGrath et al. 2022</a>)</span>.The approach here is to use simulation to estimate the parameters.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(estmeansd)  </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'estmeansd' was built under R version 4.3.2</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">#data from ANGEL large core trial in NEJM 2023 </span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>res_qe <span class="ot">&lt;-</span> <span class="fu">bc.mean.sd</span>(<span class="at">q1.val =</span> <span class="dv">13</span>, <span class="at">med.val =</span> <span class="dv">16</span>, </span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">q3.val =</span> <span class="dv">20</span>, <span class="at">n =</span> <span class="dv">230</span>) </span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>res_qe  </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$est.mean
+[1] 16.69933
+
+$est.sd
+[1] 5.546893</code></pre>
+</div>
+</div>
+<p>The standard error from the mean can be estimated using <em>get_SE</em> function.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">get_SE</span>(res_qe) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$est.se
+[1] 0.5151776
+
+$boot_means
+   [1] 17.84669 17.02703 15.99701 17.28522 16.61945 17.14182 16.08017 16.99813
+   [9] 17.46300 16.80954 18.06576 17.54932 16.75480 16.27233 16.77386 16.22512
+  [17] 16.49848 17.30305 16.01270 16.66629 17.16472 17.73659 16.62541 16.37761
+  [25] 16.43575 16.48084 17.96883 16.43253 16.41646 16.91980 16.54841 16.32022
+  [33] 17.04530 16.34777 17.48501 16.84635 16.37674 17.65676 17.54038 17.09840
+  [41] 16.98302 16.83690 17.45942 16.77141 16.33696 17.26453 16.85707 17.29555
+  [49] 17.27747 15.66513 16.83471 16.90910 16.65994 16.46329 17.20026 16.26910
+  [57] 16.85780 16.40183 16.52700 17.18554 17.42050 17.14626 15.73267 16.68868
+  [65] 16.44455 16.01148 17.82738 16.61392 16.32661 16.99250 17.28912 16.96213
+  [73] 16.56831 17.07371 16.28567 16.32704 16.82619 16.37832 15.93592 15.58699
+  [81] 16.44340 16.51930 17.64413 16.89972 15.96609 16.61038 16.37779 15.79914
+  [89] 16.93768 15.88666 16.73379 16.74995 16.68995 17.36897 16.64040 16.65642
+  [97] 16.30613 17.44519 17.10080 16.20932 17.40093 17.10947 16.30057 15.63253
+ [105] 16.92498 15.97427 16.99854 17.38143 17.11012 16.77218 16.65052 16.55762
+ [113] 16.93688 16.62588 16.96443 17.60173 16.95559 16.58869 17.07011 16.89662
+ [121] 17.40198 16.67556 16.62198 16.15838 16.11501 16.67000 16.98200 16.57537
+ [129] 16.28985 16.91611 16.35839 17.38422 17.27375 16.79910 17.16145 17.15276
+ [137] 16.14819 16.24195 16.42704 16.32147 16.73786 16.03188 16.69279 16.15528
+ [145] 16.96223 16.59879 16.80287 17.32204 16.54439 16.44668 17.06779 17.25012
+ [153] 16.46232 17.66494 16.35758 16.27582 17.46924 17.62640 16.93946 16.48906
+ [161] 17.15355 17.02398 16.61237 16.80459 17.11086 15.89227 16.10369 16.33759
+ [169] 17.01744 17.18923 17.06229 17.20371 17.98484 16.02055 16.87359 16.32961
+ [177] 16.28242 16.50083 16.27722 16.60178 17.14693 16.56401 16.71483 16.68719
+ [185] 16.56629 16.88195 17.27847 15.82766 16.52794 16.23438 16.61885 16.25266
+ [193] 17.48792 16.89009 15.82588 16.78007 17.01969 16.04326 17.14716 16.12065
+ [201] 16.53907 17.48660 17.42894 15.21651 16.91585 17.13448 17.05956 16.88467
+ [209] 17.30325 17.64673 17.25507 16.58884 16.50268 17.07065 17.26489 16.19276
+ [217] 16.98652 17.54744 16.66218 16.85376 17.07810 17.41028 16.71603 16.39627
+ [225] 17.21613 16.77283 17.04978 17.36016 16.20903 17.30852 16.62750 15.99265
+ [233] 17.16315 17.17729 15.98022 16.97475 17.87493 17.01256 16.87121 16.65332
+ [241] 16.30564 17.07359 16.39485 16.24326 16.91797 16.65863 17.15219 16.97012
+ [249] 16.50923 17.28865 16.66403 16.56179 17.87338 17.40631 16.82775 16.74376
+ [257] 16.20627 16.98181 17.83715 16.30811 17.26413 17.14301 16.08966 16.67170
+ [265] 16.72209 17.57543 17.32063 17.19107 16.89865 16.19770 16.27090 17.02933
+ [273] 17.19180 17.08863 16.68256 17.20182 16.37255 17.39316 17.13604 17.28578
+ [281] 16.60735 16.83296 16.05116 16.22284 17.10686 16.50266 17.10850 16.63978
+ [289] 16.58605 16.72645 17.01527 16.11359 16.71792 16.54671 16.29881 17.09306
+ [297] 16.38113 17.39256 16.32352 16.99720 16.85133 16.42424 16.64343 16.71167
+ [305] 17.32946 17.07091 15.68897 17.21764 15.62950 17.42369 16.28119 16.62053
+ [313] 16.99516 17.13722 16.44807 17.39016 17.06335 17.46085 16.72027 16.62633
+ [321] 16.66377 16.80017 15.81002 16.51455 17.27792 16.49071 17.42675 17.87018
+ [329] 16.32440 16.04901 16.86664 16.26004 17.30588 17.36703 17.32809 16.88146
+ [337] 17.36945 16.88717 16.18197 17.33615 16.46850 16.24202 16.08640 15.91407
+ [345] 16.98714 16.52946 16.36080 16.20972 16.23360 16.62529 15.57470 17.46272
+ [353] 16.69393 16.35721 17.19619 16.45173 16.72140 16.68958 16.30464 17.35544
+ [361] 16.60210 17.07678 17.37614 17.24370 16.51841 17.02938 16.91953 16.32406
+ [369] 17.71629 15.82284 16.53049 17.33611 16.55520 17.37634 16.91139 16.52845
+ [377] 17.00163 17.15361 17.11670 16.76267 17.27178 17.20826 17.00775 16.86804
+ [385] 17.46288 15.95165 16.55523 15.81830 17.31831 16.82001 16.14559 16.91997
+ [393] 16.14986 16.59176 16.45949 17.60532 16.52958 16.39475 16.68379 17.04684
+ [401] 17.20251 16.55311 16.52380 17.34491 16.80801 16.70209 15.67545 16.54040
+ [409] 16.33276 16.17409 16.51055 16.93730 16.91720 16.57240 16.45858 17.08652
+ [417] 16.63921 16.24270 16.61691 17.08682 17.54527 17.73130 16.46743 16.54880
+ [425] 17.41298 17.11787 16.59932 17.18755 17.14989 16.89858 15.76007 16.75147
+ [433] 16.57967 17.42487 17.33509 15.93631 15.78501 16.55534 16.44169 17.04829
+ [441] 15.70467 17.21135 16.49630 15.87156 15.78845 16.32907 16.13954 15.65368
+ [449] 15.69805 16.28274 16.05693 17.09562 16.61608 16.76904 16.86365 16.81189
+ [457] 16.19191 16.60648 16.49640 16.64408 16.28657 16.41907 17.21601 16.65392
+ [465] 16.74512 17.29691 16.72791 15.56109 16.48162 17.10022 16.38133 17.40990
+ [473] 16.86529 16.75143 16.71569 17.66012 17.61066 17.47501 16.59283 17.58111
+ [481] 17.48771 15.91369 16.78875 17.27731 16.33677 16.97275 16.23845 16.46937
+ [489] 16.61639 15.77905 16.87095 16.73514 15.72770 17.48175 16.48419 16.98498
+ [497] 15.60081 16.81418 16.51882 16.82350 17.16326 16.37315 16.29968 17.22648
+ [505] 16.20578 17.14748 17.31794 17.31012 16.12475 15.41895 16.30236 16.38824
+ [513] 16.85103 17.23601 17.37716 17.10948 17.90352 17.70328 16.38619 16.81279
+ [521] 17.21459 16.71306 15.29242 15.81961 16.58917 16.29997 16.74007 15.39380
+ [529] 16.33020 16.30476 16.60866 17.20917 16.43382 16.67413 17.65350 16.41992
+ [537] 17.01733 18.05742 16.33853 17.24091 18.18370 17.31716 16.57561 16.79834
+ [545] 17.32583 17.01591 16.86753 16.95861 16.95585 16.86557 17.20309 16.88978
+ [553] 15.73129 17.10754 16.59337 17.15616 16.90409 17.12330 17.08540 17.28734
+ [561] 17.50219 16.86204 16.24426 16.29042 16.41890 16.93841 16.29753 16.48888
+ [569] 17.18481 16.93072 17.45239 17.04513 16.69777 16.45706 16.88759 16.49661
+ [577] 17.52805 17.73377 16.80413 16.51693 17.26148 16.56389 16.08005 17.03134
+ [585] 16.86644 17.59777 16.46526 17.12872 17.74316 16.68593 16.70987 17.32493
+ [593] 17.08524 16.30441 16.93132 16.36813 16.36296 16.84244 17.75395 16.46225
+ [601] 16.41197 16.79687 16.57048 16.36078 17.36662 16.86620 17.13595 16.79314
+ [609] 17.10954 16.79728 16.25340 16.22068 16.44311 17.16575 16.86231 16.81026
+ [617] 17.81472 16.59879 16.61697 16.77607 16.64931 16.82945 16.73621 17.06148
+ [625] 15.95937 17.41493 17.25460 17.13339 16.41386 16.89077 15.79676 17.57053
+ [633] 16.54447 17.35760 17.01037 17.95995 17.46899 15.97849 17.26484 17.09466
+ [641] 16.94722 16.70546 15.97220 16.61802 17.20738 15.88559 17.27994 16.59073
+ [649] 17.00181 16.93713 16.63498 16.15377 16.24512 17.88429 16.43725 16.13293
+ [657] 15.65275 16.88529 17.64393 17.04349 17.18145 17.01127 16.54455 16.38232
+ [665] 16.92512 17.10123 16.40254 16.35904 18.08832 16.67746 17.18746 16.08639
+ [673] 16.26260 16.21994 17.09541 17.03168 16.87263 17.11554 17.63756 17.74709
+ [681] 15.87025 16.78618 17.35787 16.78487 16.27282 17.72749 17.02995 17.48521
+ [689] 15.68032 16.19151 16.56147 16.10984 16.90467 17.15824 17.61271 15.83705
+ [697] 16.83707 15.12332 17.35956 16.27840 16.19422 17.38670 17.05257 16.96100
+ [705] 17.52012 17.19434 16.49370 17.61623 16.60467 16.36098 17.32670 16.26648
+ [713] 16.48035 17.54590 15.73653 16.06784 17.51569 16.87769 16.29325 16.49161
+ [721] 16.18705 16.97601 16.39086 17.11792 16.27556 16.22624 16.62327 16.00490
+ [729] 17.26159 16.44930 16.56986 17.63723 17.27648 16.44863 16.62936 16.66173
+ [737] 16.38645 16.87125 16.89438 15.90097 16.86217 16.72626 16.48678 16.74455
+ [745] 16.16456 16.92799 16.66476 16.31184 17.30635 16.43985 18.26173 16.82316
+ [753] 17.25119 16.52927 17.73307 16.76658 17.29572 16.61449 17.28970 15.97953
+ [761] 16.70405 15.91364 16.96230 16.22727 16.88257 16.57289 16.83501 16.65694
+ [769] 16.38433 16.85368 16.93980 17.28531 16.38435 16.48635 18.22613 16.02712
+ [777] 16.43584 17.22234 16.17129 16.23865 17.33840 16.80317 18.16244 16.10651
+ [785] 16.58816 16.45680 15.89527 17.24496 17.21382 16.73275 17.21480 16.69623
+ [793] 16.79590 17.35990 16.52970 16.40421 15.82791 17.25494 16.55789 17.19788
+ [801] 16.41556 16.72766 16.49801 17.28164 16.76081 16.71648 16.71648 17.18665
+ [809] 16.22234 16.67055 16.72302 16.27682 17.08483 16.83433 17.69020 17.16523
+ [817] 16.75904 15.83030 17.36936 16.30707 16.73773 16.61240 16.54634 16.70183
+ [825] 16.55902 17.18062 17.33655 16.65852 16.96772 16.84551 16.15638 16.56416
+ [833] 16.77007 16.17753 17.70151 16.38943 16.61847 16.38461 17.42788 17.55004
+ [841] 16.33649 16.80658 16.69653 17.19476 15.99519 16.71704 15.98796 16.08777
+ [849] 17.04631 16.77531 16.40448 16.15931 17.19496 16.05038 16.74563 17.23102
+ [857] 15.45310 17.48695 16.95932 17.24869 15.93341 16.13162 17.23546 16.93625
+ [865] 16.52447 16.99029 16.98989 16.66687 16.91764 16.11764 16.82641 16.29604
+ [873] 16.84484 16.85042 16.35283 16.51172 17.60864 16.41548 17.18903 17.82683
+ [881] 16.21503 16.82799 16.13487 16.31489 16.09393 16.30820 17.70470 16.27058
+ [889] 16.28924 16.41766 16.56649 16.66696 16.56398 16.56661 17.23860 16.26341
+ [897] 16.20097 17.35262 16.33893 17.20230 17.24781 17.09161 17.04948 16.98088
+ [905] 16.38816 17.02771 15.77354 16.41069 16.95553 15.80593 16.62774 17.33193
+ [913] 16.04768 17.13520 17.02946 16.60004 17.34183 16.79518 16.85086 16.56417
+ [921] 16.72100 16.86853 17.03419 17.18796 15.89425 16.58627 17.16989 16.23811
+ [929] 17.34248 16.57689 17.28200 16.12670 16.76137 16.11080 15.80956 17.08191
+ [937] 16.22303 16.59819 16.94703 17.49881 16.56257 16.65161 16.42992 16.86600
+ [945] 16.41083 17.24730 16.73141 16.51925 16.47193 16.87854 16.75652 17.56086
+ [953] 16.13300 17.60396 17.22761 16.02845 16.19348 16.84501 16.42151 16.16877
+ [961] 16.86764 16.81473 15.89104 16.18780 16.54970 17.06642 17.30109 17.55241
+ [969] 16.94553 16.77642 16.91919 16.93691 17.10417 16.72316 16.24102 16.11327
+ [977] 16.52648 15.57969 17.29002 16.77579 17.64376 17.26422 17.51690 17.12168
+ [985] 17.65723 16.75080 17.27824 16.73988 17.29918 15.56926 15.66613 17.46588
+ [993] 16.99394 17.25958 16.40065 16.88110 17.08298 16.85511 17.05133 16.34381
+
+$boot_sds
+   [1] 6.762672 6.005088 5.098326 5.978465 6.006306 5.785800 4.736369 5.741096
+   [9] 6.664532 5.312348 6.234740 5.317310 4.423843 4.815639 4.948274 5.546363
+  [17] 5.532800 6.271919 4.734853 5.422962 5.268669 6.698124 4.847925 5.209234
+  [25] 4.670898 5.330894 6.374034 5.149767 4.609593 5.913907 6.145846 5.098402
+  [33] 5.727324 4.466356 5.643301 5.328434 4.532667 6.116845 7.192948 4.977174
+  [41] 4.824694 5.547375 6.391467 5.356607 4.975882 6.214949 6.044942 5.350002
+  [49] 5.692659 4.155188 5.476552 5.785522 5.165413 5.291898 5.181070 4.681811
+  [57] 5.764831 5.642997 5.597324 5.166366 6.018793 5.640298 4.414644 5.436913
+  [65] 5.055587 4.781330 5.826417 5.623383 4.627631 4.811683 5.768642 5.870086
+  [73] 4.995623 5.276113 5.564744 5.060076 5.418658 5.342686 4.413271 4.342139
+  [81] 6.065470 4.780594 5.186442 5.236614 4.771494 5.625648 6.048518 5.200318
+  [89] 5.333703 5.407666 6.249990 5.298105 5.967119 5.800315 5.258851 5.854858
+  [97] 4.472812 5.488960 5.345090 4.943094 6.447396 6.826799 4.904270 4.356755
+ [105] 5.644146 5.055249 5.003550 5.827698 6.337993 5.436525 5.457032 5.117258
+ [113] 5.479676 5.267939 5.827535 6.024289 5.351557 5.162855 5.690355 5.310694
+ [121] 5.279782 5.255810 5.317231 4.833710 4.430412 5.387633 6.143691 5.639827
+ [129] 4.972906 5.736233 5.185038 5.568053 6.085279 4.964163 6.085868 5.009873
+ [137] 5.283160 5.035700 4.638756 4.718775 5.404541 4.124209 5.317834 5.100980
+ [145] 5.044774 5.250971 4.943237 5.936086 5.696778 5.585135 4.842615 5.519178
+ [153] 4.874840 6.510907 4.909228 4.759072 6.338298 5.576018 5.711264 4.660662
+ [161] 5.896701 5.488363 5.320819 5.718335 6.738220 4.833441 4.314838 4.641680
+ [169] 4.887140 6.173218 5.481025 5.701086 6.692936 5.689923 5.904320 5.669116
+ [177] 5.320943 5.107697 4.430269 5.213849 5.725509 5.472579 5.404751 5.173025
+ [185] 5.348387 6.122702 5.702866 5.049248 6.035412 5.342728 4.844831 5.160423
+ [193] 5.772863 4.529567 5.161494 5.240878 5.446391 6.029325 4.934805 5.128849
+ [201] 6.185194 5.748838 6.515163 4.559437 6.383545 5.563191 4.948063 5.540301
+ [209] 5.369595 7.660030 5.483607 5.261173 4.998832 6.278475 5.952218 5.009324
+ [217] 5.143686 5.634757 5.067433 5.463104 6.546478 5.580228 5.184782 4.978356
+ [225] 5.878732 5.251481 5.534106 5.189536 5.572771 6.528140 5.000452 5.134225
+ [233] 5.231462 5.700873 4.434460 5.598517 6.894534 5.084549 5.451670 5.302586
+ [241] 5.078229 5.849751 5.485767 5.107171 5.483763 5.103076 5.465904 5.166076
+ [249] 5.176497 5.324774 3.539330 4.897452 6.172150 6.179294 5.050948 5.464655
+ [257] 5.019176 5.345629 5.692009 4.213964 6.026252 5.876393 4.674516 5.124032
+ [265] 4.797392 6.019598 5.284257 6.034538 6.155973 5.069239 5.492806 5.457655
+ [273] 5.803318 5.213688 5.261716 6.858975 6.055162 6.341166 5.342591 5.316645
+ [281] 5.257215 5.832021 4.882431 3.827306 5.837029 5.391325 6.278219 4.386730
+ [289] 5.082187 5.453119 5.627020 4.956626 5.118278 5.229357 4.938521 5.433253
+ [297] 5.487270 6.099544 4.743323 5.023308 4.629431 5.672185 5.360779 5.220969
+ [305] 6.157569 5.776090 4.825339 5.469585 5.119823 5.523875 4.069977 5.241949
+ [313] 5.780085 5.504867 4.885147 5.158310 5.967019 4.909664 5.709420 5.171528
+ [321] 4.926316 4.975093 4.728997 5.093864 5.346777 5.355367 5.298513 5.441798
+ [329] 4.646314 5.040501 5.086523 4.709698 5.056251 5.920909 6.122041 5.937115
+ [337] 5.864049 5.180586 4.731764 4.905158 5.216080 4.852385 5.128531 4.752959
+ [345] 6.075959 4.835973 5.365355 5.063936 4.811166 5.567525 5.106374 5.845943
+ [353] 5.424466 5.259151 6.040745 4.444682 4.937923 5.355707 5.088109 5.547653
+ [361] 4.997898 5.372217 5.345222 5.784099 5.040713 5.635343 5.485039 4.882675
+ [369] 5.948807 4.980919 4.878849 5.494035 4.536073 5.125398 5.373804 4.961976
+ [377] 5.882306 5.452862 5.178618 5.322204 5.829206 5.970818 4.487643 5.502438
+ [385] 6.265233 5.078040 5.077670 4.871353 6.828482 5.565479 4.741769 4.716710
+ [393] 4.742419 5.526765 5.986977 6.357444 5.434388 5.180227 5.087203 5.216308
+ [401] 5.598153 5.662387 5.397304 5.735550 5.977145 5.399356 3.937483 5.518665
+ [409] 5.187394 4.458057 5.169067 4.932132 6.058630 5.829003 4.938698 5.686523
+ [417] 4.518511 4.008390 5.346316 5.418630 5.967140 6.504054 5.755737 6.001604
+ [425] 6.122150 5.254190 4.608886 5.705113 6.581318 5.243924 5.190247 5.447032
+ [433] 5.673380 5.185554 5.696439 5.016405 4.192224 5.228401 5.200800 6.072119
+ [441] 4.780757 5.506992 5.209602 5.154364 4.743164 4.765008 4.991002 4.748636
+ [449] 4.610788 4.891513 4.666333 4.862953 4.857965 5.032572 5.274053 5.970522
+ [457] 4.809465 5.636320 5.360620 5.468691 4.919944 5.510941 6.531142 5.621912
+ [465] 5.619696 5.817997 5.468502 4.746336 5.356300 6.062893 5.689194 6.485927
+ [473] 5.181300 5.007412 5.486055 5.973098 6.633689 6.271412 5.428077 6.102471
+ [481] 5.407025 5.224550 4.760366 5.271354 4.799272 4.985859 4.951382 5.112555
+ [489] 5.265871 4.330257 5.358246 5.498383 4.523553 6.322128 5.936578 5.947333
+ [497] 4.159265 5.440804 5.420879 5.250351 6.402385 5.359176 4.970508 5.919000
+ [505] 4.526662 5.175534 5.640067 5.140706 4.940308 4.764231 5.067747 4.857199
+ [513] 5.264840 6.496071 5.736322 5.050667 6.468912 6.131969 5.592812 5.030555
+ [521] 5.781384 5.484527 4.647531 5.145682 5.345158 4.776857 5.704420 5.068779
+ [529] 5.782403 4.955635 5.034378 5.517981 5.467674 5.744630 5.683260 5.170270
+ [537] 5.471612 6.546210 4.846210 5.375428 6.707291 6.479033 6.200021 5.665183
+ [545] 5.570975 6.919417 4.828148 5.708923 6.064907 5.223776 5.503729 6.047959
+ [553] 4.350525 5.558185 5.316609 6.663639 5.039576 5.649907 4.936113 5.799162
+ [561] 5.849911 5.933917 4.889899 4.694800 5.078793 5.076047 4.734219 5.580196
+ [569] 5.776091 5.493506 5.359998 5.258600 5.291925 4.985849 5.158461 4.868931
+ [577] 6.034214 6.162626 6.111199 4.881439 5.645667 5.892796 5.601818 5.572559
+ [585] 5.523881 6.762608 4.789148 5.663848 5.952579 5.149320 4.918760 5.129131
+ [593] 4.865697 5.123130 4.711920 5.666022 4.916097 5.294848 5.895376 5.114307
+ [601] 5.855672 5.337139 5.532868 5.863897 6.784136 6.152709 5.004621 5.558851
+ [609] 5.656610 4.576766 4.572374 4.761271 4.467624 5.943568 5.582158 5.871951
+ [617] 6.894128 5.166005 5.216977 5.589207 5.471985 5.449005 5.371601 5.149691
+ [625] 4.795542 6.060382 5.842565 5.335261 5.297789 6.180811 4.382711 5.153483
+ [633] 5.497377 6.412699 6.563213 6.437330 5.169377 4.413559 5.326054 5.560052
+ [641] 5.330194 5.112779 4.210328 4.742348 5.762172 4.826335 5.815498 5.313445
+ [649] 5.728292 5.765298 4.894506 5.053922 4.863973 6.833161 5.505786 4.560830
+ [657] 4.995691 5.820806 5.600940 6.607464 6.560507 5.317213 5.852821 5.288624
+ [665] 5.764968 6.167585 4.423159 4.222230 6.775483 5.611838 5.717778 4.743788
+ [673] 4.712724 5.330263 5.378948 5.952649 5.014983 5.901592 5.889409 5.873040
+ [681] 4.366065 5.375128 5.975791 5.036855 5.151007 5.789422 5.773366 6.093740
+ [689] 4.483215 4.163054 4.672422 5.377523 5.158724 5.265131 5.844915 4.994928
+ [697] 5.589877 4.704203 6.069878 5.509168 5.103716 6.676158 6.139585 6.029362
+ [705] 5.926645 5.297655 5.252472 5.996254 5.963738 5.016871 6.449032 5.032108
+ [713] 4.671319 5.794360 5.072862 5.369078 5.968307 6.083277 6.007439 4.699981
+ [721] 5.814995 5.446965 5.246288 5.996646 4.969235 4.561879 5.026090 5.584307
+ [729] 5.342363 5.621687 5.954397 6.814501 6.243415 4.708215 4.650181 4.797718
+ [737] 4.453397 5.422846 5.873251 4.884838 4.957300 5.689460 5.069916 5.326939
+ [745] 5.572204 5.196121 4.689517 5.553569 6.252469 5.333269 6.287447 5.253385
+ [753] 5.284557 5.481426 5.889722 5.423660 5.477888 5.595671 6.062274 4.379303
+ [761] 4.746580 5.716891 5.627985 4.764932 5.207002 5.303611 6.005038 5.271996
+ [769] 5.533802 6.317092 4.926599 6.998784 6.139858 4.903139 6.600876 5.086287
+ [777] 5.364813 6.186096 5.056474 5.064634 5.162111 4.569896 6.082293 4.810321
+ [785] 6.131021 5.319230 5.501812 5.692436 5.493743 6.471527 5.684423 5.530331
+ [793] 5.222052 5.441882 5.732611 4.735937 4.242233 5.412379 5.355327 5.700551
+ [801] 5.123916 5.406479 5.996190 6.150802 5.729873 5.809748 5.335448 5.557299
+ [809] 5.415685 5.101411 5.130960 4.877408 6.070293 5.788998 6.159266 6.092096
+ [817] 5.153650 5.072967 5.972722 5.134640 4.869993 5.137913 5.028788 4.171038
+ [825] 5.264981 5.903259 5.748407 4.658276 5.793909 5.036332 5.165030 5.674179
+ [833] 5.181894 6.314845 4.876806 5.502881 5.499663 5.592809 6.451208 6.643548
+ [841] 5.484475 5.482182 5.800100 6.713617 4.173217 5.729755 5.124458 5.166747
+ [849] 5.419798 5.117419 4.857541 4.896966 5.744177 4.952953 5.845104 5.836692
+ [857] 4.884515 5.923479 5.494061 6.282720 4.545398 5.569950 5.920827 5.578581
+ [865] 5.761454 5.316493 5.172727 5.351542 5.718735 4.952059 5.531092 4.860028
+ [873] 5.764081 5.839192 4.821981 5.366303 5.872878 4.646051 5.656889 7.218411
+ [881] 5.501153 5.848801 4.671529 4.961742 4.774012 4.747097 6.457760 5.078084
+ [889] 5.354299 5.435735 5.098816 5.267013 5.912903 4.890843 5.604192 4.311143
+ [897] 5.785298 6.283285 4.880856 5.445303 5.859847 5.217592 5.982026 5.644322
+ [905] 5.051447 6.260424 5.069186 5.075602 6.101937 4.472338 5.248268 5.444335
+ [913] 5.135291 5.926327 5.839291 5.840798 5.959643 5.705853 5.503177 5.694393
+ [921] 5.370659 6.035937 5.969183 5.330806 4.764683 5.156492 5.218872 4.967425
+ [929] 5.484076 5.717201 6.386843 6.015718 5.897809 4.533388 4.573752 5.371381
+ [937] 5.340824 5.154687 5.796988 5.627733 4.770435 5.290802 5.025691 4.645348
+ [945] 4.374993 6.024523 5.473521 5.583200 4.684607 5.233098 5.618954 6.739197
+ [953] 4.636908 6.462775 5.763512 4.945817 5.112845 6.132916 5.013758 5.408105
+ [961] 6.279697 5.663938 3.688816 4.168343 5.518376 5.347133 6.118335 5.928950
+ [969] 5.263474 4.994152 5.184660 5.222289 5.396096 6.281791 4.961872 5.624429
+ [977] 5.181365 5.249974 6.205323 5.571028 7.587863 5.845850 6.119875 5.013714
+ [985] 4.912276 4.878736 6.014764 5.711030 6.106845 4.563987 4.745899 5.834875
+ [993] 6.076145 6.287642 5.130411 5.485660 4.433903 5.986691 6.511709 4.969428</code></pre>
+</div>
+</div>
+<p>The <em>estmeansd</em> library uses Box-Cox method for estimating mean and sd when the data available are the median, minimum and maximum values.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(estmeansd)  </span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>res_bc <span class="ot">&lt;-</span> <span class="fu">bc.mean.sd</span>(<span class="at">min.val =</span> <span class="dv">13</span>, <span class="at">med.val =</span> <span class="dv">16</span>, </span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">max.val =</span> <span class="dv">42</span>, <span class="at">n =</span> <span class="dv">230</span>) </span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>res_bc  </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$est.mean
+[1] 16.74027
+
+$est.sd
+[1] 3.558228</code></pre>
+</div>
+</div>
+<p>Again, the standard error from the mean can be estimated using <em>get_SE</em> function.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">get_SE</span>(res_bc) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$est.se
+[1] 0.3153
+
+$boot_means
+   [1] 16.50524 16.37168 17.10529 16.82703 17.09642 16.39327 17.00555 16.88822
+   [9] 16.67163 16.76757 16.77192 16.34902 17.18080 16.48303 16.80962 16.58072
+  [17] 16.66483 16.66179 16.69914 16.07992 16.49512 17.07620 16.81937 16.44019
+  [25] 16.80238 17.21321 16.38926 16.60692 16.72818 16.59539 17.15577 16.55488
+  [33] 16.54282 17.02802 17.03449 16.92256 16.74668 16.74720 16.55450 16.00546
+  [41] 16.29765 16.80219 16.86190 16.86830 17.17055 17.02116 16.54319 16.80789
+  [49] 16.90708 16.51460 16.46120 17.11367 17.18195 16.84062 17.10470 16.72552
+  [57] 16.97266 16.88588 16.88303 16.30963 16.94044 16.95570 16.46594 16.79021
+  [65] 16.05573 16.98186 16.55075 17.24739 16.47701 17.15118 16.72185 17.20214
+  [73] 16.96543 16.71597 17.00462 16.54292 16.59766 17.31631 16.73562 17.03879
+  [81] 16.36471 16.77410 16.63932 16.87669 17.20655 16.83707 16.89356 16.77914
+  [89] 17.09430 16.94230 16.87362 16.45247 16.78306 16.48688 16.34350 16.31326
+  [97] 16.30631 17.24715 17.25484 16.51812 16.51010 16.90428 16.91847 17.03476
+ [105] 16.79433 16.68333 16.80466 17.39377 16.94022 16.39572 16.29506 16.70324
+ [113] 16.66079 16.44398 16.49176 16.96511 16.88532 17.00301 16.86198 16.75930
+ [121] 16.42799 16.80036 17.05537 16.99694 16.31125 17.42667 15.81188 16.96600
+ [129] 16.68165 17.07823 16.82823 16.38759 16.71212 16.31628 16.86041 16.93993
+ [137] 16.37379 17.14956 17.07456 16.92431 16.88697 16.89559 16.98408 16.80501
+ [145] 17.05330 16.75941 17.10426 15.99242 16.88375 16.73750 16.86225 16.85321
+ [153] 16.59119 16.85621 16.54919 16.72796 16.60883 16.31740 16.46139 16.58360
+ [161] 16.29202 16.79675 17.04376 16.80217 16.58756 16.76592 16.61724 17.23208
+ [169] 16.17990 16.45071 16.65313 16.89640 17.04837 16.77006 16.99695 16.30642
+ [177] 16.61339 16.37960 16.69008 16.45033 16.51329 16.86919 16.84650 15.91969
+ [185] 17.17146 17.04503 16.19736 16.91193 16.56713 17.38619 16.55222 16.99349
+ [193] 16.56604 17.15671 17.06796 17.17528 16.76845 16.69632 16.71492 16.71598
+ [201] 16.97844 16.96139 16.98048 17.03030 17.07220 16.74126 16.74444 16.07658
+ [209] 16.07813 16.78198 17.16803 16.82702 17.14300 16.61378 16.45206 17.05014
+ [217] 16.39854 16.54457 16.97380 16.63966 16.63831 17.54541 16.85357 16.33405
+ [225] 16.97505 16.82154 16.53006 16.82081 16.84489 16.71958 16.92277 16.68265
+ [233] 16.30968 16.72573 17.28257 17.22055 16.73634 16.60154 16.90604 16.31187
+ [241] 17.14244 16.84646 16.92537 16.58229 17.22268 16.40498 16.98978 16.48263
+ [249] 16.69927 17.61408 16.54134 16.96090 16.88522 16.55993 16.12417 16.96545
+ [257] 17.00111 16.80993 16.74316 16.57425 16.80619 17.56372 16.87141 16.84731
+ [265] 16.23302 16.69921 16.83101 16.77525 16.90544 16.40848 16.40663 17.07111
+ [273] 16.24963 16.67162 16.13138 17.21182 16.84284 16.84020 16.61398 16.80698
+ [281] 16.62172 16.54161 16.83744 16.95764 16.74228 16.51171 16.72807 16.82822
+ [289] 16.69706 16.54605 16.75346 17.43080 17.11019 16.89365 16.59449 17.13513
+ [297] 16.87043 16.64305 16.89976 16.63118 16.89428 16.92399 16.19984 16.60143
+ [305] 17.24277 16.30980 16.70849 16.27065 16.48204 16.15661 16.75685 16.41649
+ [313] 16.53195 17.01011 17.20570 17.14851 16.37278 16.93550 16.08228 16.76800
+ [321] 16.99530 16.73396 16.70631 16.71270 16.12219 16.76090 16.70197 16.93977
+ [329] 16.29154 17.33588 16.55104 16.18838 17.12013 16.43126 16.64153 16.90292
+ [337] 16.71386 17.00538 17.03794 16.37658 16.63913 16.75672 16.77821 16.44294
+ [345] 17.54523 16.56089 16.75303 16.70485 16.28355 16.68962 16.71899 16.65782
+ [353] 16.56720 16.74507 16.60963 16.93787 17.03230 16.45084 16.67683 16.60060
+ [361] 16.98698 16.83152 16.68338 17.17723 16.75496 17.31707 17.15724 16.81233
+ [369] 16.95550 17.38292 17.16889 16.80927 16.76016 16.71735 16.87846 16.69170
+ [377] 16.63427 16.60606 16.54678 17.01608 16.72648 16.75037 17.05481 16.69694
+ [385] 16.80282 17.07241 16.86280 16.50465 16.53293 16.94421 16.81205 16.53112
+ [393] 16.79199 16.82309 16.31246 16.67117 16.68491 17.03419 16.51133 17.14516
+ [401] 16.60420 16.57416 16.80879 16.64776 16.85471 16.41041 16.49899 16.54735
+ [409] 16.63951 16.09605 16.33512 16.40992 16.84861 17.02823 16.75106 16.91100
+ [417] 17.12866 16.66244 16.89125 16.97208 16.64744 16.37462 16.35364 17.18921
+ [425] 16.60212 16.48538 16.75610 17.15173 17.24734 17.27338 16.98902 15.64743
+ [433] 16.68941 16.54232 16.23979 17.36109 16.96058 16.70774 16.65409 16.54431
+ [441] 16.83296 16.45790 16.79299 16.68803 16.99301 16.67180 17.08565 16.77977
+ [449] 16.49446 16.96196 17.22214 16.49257 16.72467 16.98585 16.58510 16.64531
+ [457] 16.61136 16.78459 16.54462 16.73063 16.95619 16.82947 17.38693 16.98313
+ [465] 16.45448 16.78513 16.54298 16.61803 16.83822 16.88654 16.27710 16.42047
+ [473] 16.72567 16.40546 16.52018 16.60978 17.31637 16.58213 16.62979 16.67871
+ [481] 16.95535 16.46859 16.41702 16.80290 16.75285 16.89838 16.74873 16.75591
+ [489] 16.71006 16.66703 16.34651 17.02408 16.10518 17.12832 17.25213 17.24069
+ [497] 16.71881 16.88213 16.85090 16.93130 17.64926 15.80544 16.77901 17.41378
+ [505] 16.90122 16.84464 17.45594 16.47069 16.99393 16.47706 16.58630 16.63841
+ [513] 16.73694 16.83914 16.38443 16.91173 16.37468 16.82767 16.59840 16.92446
+ [521] 17.10160 16.42464 16.63194 16.93186 16.85784 16.74518 16.50350 17.36744
+ [529] 17.15100 17.28291 16.10548 16.91984 16.87424 16.47274 17.29600 16.12107
+ [537] 16.37956 16.46460 16.98366 16.85642 16.83735 16.63151 16.48022 16.73696
+ [545] 17.08179 16.92118 17.04290 17.23499 17.20592 16.66148 17.01060 16.99351
+ [553] 16.90420 17.56793 16.42399 16.74831 16.81519 16.89377 16.52112 16.64367
+ [561] 17.08672 16.85589 17.05198 16.70841 16.38758 16.24779 16.49337 16.98909
+ [569] 16.88667 16.50792 16.44171 16.55025 17.10307 16.60357 17.45137 16.60687
+ [577] 16.82973 16.61414 16.19400 16.75795 17.13957 16.84164 16.67711 17.08960
+ [585] 16.63558 17.26901 17.54004 16.83339 16.88980 16.99823 16.18885 16.85633
+ [593] 16.35633 16.99604 17.17390 16.87868 17.57733 15.64644 16.82652 16.57456
+ [601] 16.41191 17.51425 16.61913 16.44908 16.67858 16.85210 16.43454 16.72377
+ [609] 16.60363 16.75127 16.43475 16.39779 17.05096 17.23548 16.45523 16.59451
+ [617] 16.79619 17.21671 17.19478 16.43692 17.29936 16.67224 16.35279 16.61451
+ [625] 16.65173 17.18709 16.29503 16.16870 16.63827 16.27302 17.35415 17.04586
+ [633] 16.61364 16.55128 16.58897 16.64649 17.10266 15.91887 16.99519 17.15851
+ [641] 16.76586 16.51786 16.63528 16.89646 16.75783 16.61912 16.62963 17.16260
+ [649] 16.64858 16.66656 16.45549 17.33418 16.70595 16.70370 16.06891 16.76192
+ [657] 17.03560 16.60793 16.09914 16.83187 16.64143 16.70520 16.72608 16.35326
+ [665] 17.04630 16.10730 16.30412 16.51796 16.55751 17.17533 16.41615 16.86084
+ [673] 17.09032 16.66435 16.75377 17.75124 16.96778 16.86868 16.64619 17.17305
+ [681] 16.95278 16.82326 16.62203 16.31412 16.84352 15.93243 16.36201 16.67490
+ [689] 16.40038 16.76347 17.04030 16.55100 17.13101 15.79699 16.32336 16.98577
+ [697] 16.41124 16.60728 16.27283 16.91128 16.46300 17.04818 16.84353 16.67794
+ [705] 17.02974 16.72928 16.72297 16.88030 16.13764 17.06555 16.76362 16.55995
+ [713] 16.45905 16.67685 16.70733 16.48150 16.93599 16.59939 16.24951 16.60847
+ [721] 16.46741 17.08390 17.07727 16.54840 17.01278 16.87760 16.43247 16.89025
+ [729] 16.54532 17.07955 17.09674 16.59991 17.02796 16.59556 16.98188 16.08422
+ [737] 16.90482 16.82124 16.50882 16.38270 17.10337 16.83981 16.68968 16.50686
+ [745] 16.68193 17.28456 17.02773 16.69220 16.79801 15.96513 16.95649 16.78980
+ [753] 16.39543 16.73859 16.46671 17.11581 16.31569 16.60302 16.66092 16.37664
+ [761] 16.84249 16.45167 16.44618 16.78451 17.62312 17.23802 16.58550 16.67937
+ [769] 16.82768 16.59776 16.93540 16.66259 16.34177 16.44785 16.79492 17.07615
+ [777] 17.09244 16.58846 16.98557 15.92399 16.62671 16.74130 16.86975 16.57664
+ [785] 16.92248 16.49806 16.79375 17.16649 17.27942 16.41802 17.37216 16.25452
+ [793] 16.66099 16.92080 16.46865 17.30902 16.86045 16.07323 17.10953 16.38334
+ [801] 16.61371 16.86382 16.36118 16.96138 16.57790 16.75195 16.98304 16.62443
+ [809] 16.81267 17.06512 17.08237 17.11724 16.66763 16.71301 16.85991 16.38819
+ [817] 16.28563 16.83093 17.26978 16.66547 16.57727 17.46869 16.37037 16.32727
+ [825] 16.76292 17.17675 16.46127 16.91825 17.03051 17.12255 17.12711 16.88580
+ [833] 16.65944 16.92824 16.54790 16.69364 16.27408 16.67246 16.92642 17.31209
+ [841] 16.71249 16.82377 16.86985 15.88508 17.09039 16.73106 17.11002 16.98833
+ [849] 16.93005 16.41164 16.49434 16.45695 16.28646 16.55344 16.47239 17.10267
+ [857] 16.89662 16.64573 16.39040 16.06239 16.13099 17.11431 17.04532 16.58143
+ [865] 17.12488 16.49345 16.17982 16.80284 16.68916 16.66643 16.90101 17.02499
+ [873] 16.68855 16.69108 16.85909 16.82472 17.29341 16.77120 16.69811 16.57609
+ [881] 16.82196 16.32303 16.50908 16.80149 17.15928 16.42380 16.94567 16.99101
+ [889] 17.29040 16.44783 16.95653 16.78147 16.51943 16.61366 16.59051 16.79595
+ [897] 17.37501 16.33378 16.73692 16.48963 17.11608 16.64329 16.77053 16.46789
+ [905] 16.82001 17.19788 16.71624 17.21371 17.13478 17.11863 16.90009 16.71814
+ [913] 17.31759 16.76007 16.91726 16.51522 17.33116 16.44456 16.88900 16.72807
+ [921] 16.61411 16.56654 16.95262 16.51762 16.87587 16.61313 16.78524 16.42105
+ [929] 16.44580 16.56177 16.08174 16.78454 16.26998 17.34956 16.79262 16.72656
+ [937] 16.49735 16.64289 16.26620 16.34096 17.00187 17.00474 17.18884 16.81259
+ [945] 17.08183 16.95474 16.57078 16.70329 16.73207 16.66029 16.84487 16.50191
+ [953] 17.21100 16.71659 16.87306 16.42955 17.02088 17.17372 16.48575 16.21343
+ [961] 16.24632 17.47946 16.38305 16.42466 16.29786 16.68033 16.19578 16.85674
+ [969] 17.07655 16.47776 16.40859 16.74757 16.46141 17.25891 16.89982 16.51313
+ [977] 16.89940 17.24297 16.88145 16.81403 16.64920 16.45227 16.85133 16.38530
+ [985] 16.56444 17.02430 16.76693 16.57645 16.77102 17.02301 16.61879 16.40670
+ [993] 16.37496 16.55031 17.09189 16.36661 16.91186 16.81400 16.35403 17.32381
+
+$boot_sds
+   [1] 3.389275 3.515667 3.377917 3.263075 3.196407 3.487601 3.932312 3.634471
+   [9] 3.981169 3.660026 3.953661 3.120903 3.739673 3.247914 3.438588 2.909935
+  [17] 3.903765 4.032894 3.432640 3.212797 3.626082 3.751106 3.311464 3.313585
+  [25] 3.587510 3.984440 3.002229 3.144186 3.099413 3.294456 4.105531 3.292999
+  [33] 3.487783 3.602980 3.260079 3.170544 3.378516 3.781064 2.911772 3.845694
+  [41] 3.093014 4.865146 3.273887 3.585611 3.863796 3.832389 2.728756 2.978242
+  [49] 3.338889 3.533444 3.447812 3.774711 3.962315 3.929612 4.399685 3.097192
+  [57] 4.222815 3.469325 3.085854 2.988852 3.434921 3.349115 2.825142 3.974441
+  [65] 3.466468 4.678296 3.041931 3.389153 3.476860 3.376621 3.664488 3.406916
+  [73] 3.857836 3.558565 3.606608 3.207073 3.271727 3.260214 3.264056 4.055995
+  [81] 3.655813 3.679928 3.693541 3.105895 3.864971 3.358938 3.754491 3.433075
+  [89] 4.186493 3.384582 3.541000 3.344858 3.638266 3.418748 3.270182 3.007632
+  [97] 3.200825 3.521568 3.255012 3.152403 3.176879 3.172724 3.075519 2.978300
+ [105] 3.256197 3.390016 3.345700 3.827706 3.930170 3.337368 3.430086 3.361379
+ [113] 3.524161 3.355057 3.523437 3.603135 3.833191 4.023245 3.163223 3.795258
+ [121] 3.458796 4.592800 3.800457 3.104832 3.710170 4.513309 2.922410 3.132667
+ [129] 3.540877 3.926136 3.328159 3.247320 3.171309 2.848420 3.516460 3.666662
+ [137] 3.154166 3.608840 4.694295 3.510301 2.990540 3.419988 3.694616 4.013528
+ [145] 3.549591 3.923441 3.706155 3.524423 3.585299 3.571105 3.537274 3.131667
+ [153] 4.047649 3.998063 3.377694 3.422527 3.460544 3.478099 2.965297 3.417164
+ [161] 2.834831 3.430162 3.339494 3.129260 3.103930 3.446535 3.366134 4.134772
+ [169] 3.219807 4.063029 2.820195 3.289278 4.287341 3.424547 3.381114 2.941494
+ [177] 3.239341 3.415497 3.249676 3.604949 3.363412 4.071039 3.503816 3.090288
+ [185] 4.026305 3.618226 3.604652 3.530471 3.094684 4.502941 3.438998 3.722555
+ [193] 3.284203 3.718811 3.469028 3.747827 4.036409 3.501930 3.296643 3.737314
+ [201] 3.536972 2.798210 3.647925 4.103237 3.468157 3.362135 3.893388 3.793940
+ [209] 3.388713 4.343584 3.379311 3.706050 3.596973 3.902757 3.914072 3.177594
+ [217] 3.630491 4.158895 3.179930 3.153581 3.808746 4.205249 3.749178 3.775761
+ [225] 3.399554 4.610360 3.396635 4.260356 3.869085 3.363573 4.114120 3.290429
+ [233] 3.429093 3.864703 3.646053 4.705337 3.327038 3.403214 3.594019 3.201560
+ [241] 3.367951 3.373872 3.415551 3.198724 3.286374 3.321435 3.852699 3.788434
+ [249] 3.952507 4.821298 3.767549 3.535917 3.361439 3.393062 2.881732 3.681536
+ [257] 3.481629 3.116872 3.750410 3.245645 3.411898 4.022980 4.116961 2.998714
+ [265] 3.712181 3.619542 3.434099 3.895479 3.277309 3.187399 3.036380 4.014613
+ [273] 3.076236 3.276442 3.703576 3.671020 3.316226 3.122116 3.976336 3.698337
+ [281] 3.255570 3.074538 3.201773 4.244662 3.550789 3.317618 3.280656 3.739881
+ [289] 2.829781 3.481204 3.611617 4.179739 3.227919 3.026546 3.475817 3.739445
+ [297] 4.361355 3.254206 4.229011 3.710837 3.983906 3.785012 3.397846 3.260789
+ [305] 3.862978 3.252816 3.483245 3.681766 3.836035 3.873838 3.293005 3.032623
+ [313] 3.664430 3.569214 3.727958 3.561504 3.214416 3.279369 3.531537 3.069055
+ [321] 3.564919 3.546351 3.106065 3.418917 3.356560 3.403868 3.380794 3.847010
+ [329] 3.053140 3.900925 3.383833 3.326733 2.935396 2.824741 3.958504 3.381345
+ [337] 3.328496 4.453356 4.062525 3.776216 3.341370 3.687362 3.388981 3.014041
+ [345] 4.203503 3.862687 3.456135 4.188775 3.604336 3.223106 3.793550 3.036755
+ [353] 3.815061 3.902727 3.257783 3.134445 3.928400 3.247716 3.772969 3.461354
+ [361] 3.561887 3.556266 3.871939 3.320286 2.991019 3.314958 3.346783 3.117816
+ [369] 4.190662 4.024977 3.699876 3.402553 3.733582 3.192405 3.201775 3.070325
+ [377] 3.489899 3.150086 3.477996 3.537595 3.904369 3.584908 3.466829 4.087790
+ [385] 3.743503 3.558245 4.066978 4.186292 2.873265 3.900473 4.328121 3.757809
+ [393] 3.359728 4.079024 3.417629 3.302474 3.545486 3.444801 3.281854 3.753008
+ [401] 3.217096 3.218796 3.919420 4.256655 3.471767 2.971705 3.032199 3.560219
+ [409] 3.506719 3.561396 4.092645 3.593726 3.848649 4.428980 4.084006 3.420537
+ [417] 3.200303 3.209901 3.565941 3.512548 3.146047 3.821355 2.834916 3.674005
+ [425] 3.364354 3.259623 3.261359 3.630201 4.152431 3.641745 3.757720 3.180780
+ [433] 3.385410 3.549012 3.653721 4.646759 3.504045 4.294772 3.569819 3.301371
+ [441] 3.074452 4.025285 4.133508 3.886644 3.419159 3.244883 3.433029 3.539089
+ [449] 3.599185 3.545192 3.587870 2.782814 3.659389 3.837080 3.908201 3.528006
+ [457] 3.133564 3.494909 3.459904 3.205020 4.234869 3.619020 3.381538 4.532705
+ [465] 3.340741 3.204692 3.728600 3.951693 3.397394 3.799939 3.217537 3.304782
+ [473] 3.609647 2.718732 3.592411 4.117850 3.320288 3.731778 3.729139 4.002042
+ [481] 3.473517 2.917005 3.504372 4.447184 3.150445 3.595776 3.553741 3.710389
+ [489] 3.944162 3.439098 3.503975 3.389213 3.661598 3.366217 3.816835 4.089302
+ [497] 4.236849 3.668059 3.289793 3.998935 4.539066 3.225166 3.555592 3.464397
+ [505] 3.783255 3.428842 3.934048 3.163021 3.418358 3.202766 3.220635 3.521331
+ [513] 3.608138 3.883359 2.941612 3.431049 3.531640 3.300479 3.626681 3.178903
+ [521] 3.515660 3.422522 3.196840 3.498784 3.665887 3.703081 3.648347 3.647911
+ [529] 3.802225 4.632077 3.490780 3.871936 3.096313 3.612464 3.644537 3.386624
+ [537] 3.131969 3.750564 4.103423 3.402160 3.966993 3.293437 3.703954 3.414259
+ [545] 3.433258 3.135791 3.331402 3.572142 3.905754 3.081859 3.643961 3.136078
+ [553] 3.471739 3.309391 3.704079 3.806061 3.960064 3.549991 3.417485 3.196995
+ [561] 5.358956 3.808285 3.285535 3.056365 2.967862 3.250113 2.898508 4.271616
+ [569] 4.324137 3.444418 3.369664 3.392977 3.862937 3.389794 3.425121 2.708929
+ [577] 3.463027 3.348363 3.519459 3.472859 3.418875 3.911392 3.347445 3.500773
+ [585] 3.409916 3.722217 3.975817 3.942817 3.379981 4.161428 3.833210 3.617306
+ [593] 3.501731 3.169073 3.738503 3.644182 3.928568 3.009856 3.642571 3.504845
+ [601] 3.370757 3.933409 3.620045 3.502402 3.552711 3.849379 3.283596 3.461362
+ [609] 3.270051 3.324306 3.653000 3.394919 3.570110 3.871236 3.210074 3.613973
+ [617] 3.802835 3.645721 3.997817 3.476280 3.930059 3.529564 3.475466 3.193957
+ [625] 3.348098 3.141648 3.345971 3.040972 3.341146 3.095645 5.054130 3.619092
+ [633] 3.524085 3.595074 2.881482 3.468221 3.563110 3.212968 3.770397 3.372997
+ [641] 4.305364 3.493129 4.262626 4.601661 4.002178 2.996086 3.189361 3.862570
+ [649] 3.620468 3.026574 3.221137 4.714888 3.528786 3.147132 2.947478 3.769316
+ [657] 3.656102 3.663557 4.153882 3.623695 3.763701 3.868222 3.346468 3.027988
+ [665] 4.048231 3.035915 3.405098 3.125553 3.835255 4.395228 3.530837 3.223844
+ [673] 3.854696 3.433552 3.332336 4.553318 3.506727 3.666339 3.643477 3.200994
+ [681] 3.965461 3.652895 3.839171 3.610672 3.466195 3.147767 3.317987 4.113334
+ [689] 3.408371 3.243635 3.797860 4.007443 3.421552 3.142111 3.464285 3.806850
+ [697] 3.301785 3.827329 3.306468 3.924645 3.403127 3.761934 4.417786 3.348795
+ [705] 3.628080 3.225543 3.825863 2.922616 3.281980 4.137368 3.812383 2.947492
+ [713] 3.853907 3.314915 3.311013 3.149896 3.869698 3.367810 3.351048 3.074054
+ [721] 3.700127 4.077879 3.551725 3.774122 3.351895 4.149521 3.216168 3.782500
+ [729] 3.693288 3.606536 3.523545 3.534054 4.130418 3.608337 2.879873 2.681795
+ [737] 4.039660 3.831051 3.270998 3.397063 3.997950 3.968821 3.040536 3.238644
+ [745] 3.219693 3.348412 3.644629 3.128606 2.865594 3.081133 3.631274 3.647082
+ [753] 2.980071 3.775734 3.865271 4.195388 3.405705 3.220163 3.361203 3.782469
+ [761] 4.147256 4.374181 3.928333 4.401541 4.468163 3.574616 3.382346 3.338213
+ [769] 3.376518 3.854831 4.170325 3.977367 3.319240 3.300552 3.119365 3.239225
+ [777] 3.729984 3.499134 3.855062 2.930139 3.167450 3.417954 3.279991 3.719834
+ [785] 3.275970 3.166923 3.697916 3.533061 3.597962 3.805983 3.536701 3.823451
+ [793] 3.208892 3.322981 2.963956 5.034766 3.494767 3.237537 3.736907 3.056610
+ [801] 3.394325 3.964855 2.985013 3.330936 4.279303 3.548486 3.488507 3.552470
+ [809] 3.696793 3.918190 3.613387 4.132885 3.431601 3.711865 3.283932 3.986231
+ [817] 3.510179 3.480940 3.397648 4.219158 3.058744 3.788536 3.732680 3.607039
+ [825] 3.390400 4.047161 3.491269 4.231791 3.743396 4.236882 3.756415 3.374931
+ [833] 3.163140 3.176722 3.443548 3.904594 2.799514 3.642839 3.219165 3.707966
+ [841] 3.663430 3.193260 3.718339 2.659093 4.129273 3.026846 3.654659 3.560276
+ [849] 3.229637 3.044578 2.927054 3.665394 3.262060 3.498782 3.971654 3.715641
+ [857] 3.617307 2.870575 3.674278 3.486731 3.903795 3.166100 3.454112 3.090828
+ [865] 3.169049 3.115469 3.087072 3.708121 4.038981 4.239285 3.720384 3.492669
+ [873] 3.391778 3.211972 3.354206 3.646064 3.685239 2.835010 3.526135 2.905240
+ [881] 3.701953 3.068952 3.361060 3.565093 4.086641 3.499727 3.013248 3.529914
+ [889] 4.039910 2.944382 3.804529 3.370072 3.167732 2.937692 3.832794 3.173166
+ [897] 3.736747 3.234606 3.923719 3.315694 2.940764 4.895864 3.991635 3.259613
+ [905] 3.643279 3.353208 3.159294 4.236283 3.379566 3.859300 4.326106 3.191925
+ [913] 3.611456 3.997202 3.510576 3.391986 3.993367 3.457494 3.218653 3.376631
+ [921] 3.170744 3.373344 3.931879 3.111069 3.460636 3.439349 3.484507 3.385452
+ [929] 3.270731 3.186549 3.131348 3.397347 3.597092 3.897433 3.273271 3.641344
+ [937] 3.243611 3.768237 3.904963 2.995910 3.435999 4.040003 4.083807 3.177590
+ [945] 3.944872 3.225237 3.457885 3.888418 4.241446 3.175296 3.643725 3.585707
+ [953] 3.627363 3.415842 3.791021 2.867941 3.650409 3.886422 3.348869 3.526588
+ [961] 3.098470 3.680676 3.705787 3.212194 3.084533 2.969817 3.480414 2.902470
+ [969] 4.472529 3.061042 3.264520 3.604362 3.275235 3.958037 3.502047 3.563568
+ [977] 3.763148 3.864257 4.123886 3.540072 3.714542 3.219812 2.979828 3.765259
+ [985] 3.281734 3.501673 2.985136 4.246423 3.677920 3.685809 3.784834 2.870672
+ [993] 3.439755 3.562390 3.178007 3.160405 3.319335 3.350093 2.838524 3.263234</code></pre>
+</div>
+</div>
+<p>Metaanalysis of continuous data is performed using the <em>metagen</em> function from <em>meta</em> library. The analysis requires the mean, the standard deviation and the total number of subjects. The function <em>metagen</em> provides output in terms of fixed and random effect model.</p>
+<p>```(r metaanalysis-8) library(meta)</p>
+<p>dat &lt;-data.frame(study=c(“GSR-ET”,“Lille”,“Bernese”,“CICAT”,“MRCLEAN”), mean.age=c(81, 80, 81, 77, 81), sd.age=c(5,10,11,21, 3), n.age=c(1223, 922, 1247, 2387, 3637))</p>
+<p>metagen(dat<span class="math inline">\(mean.age, dat\)</span>sd.age, sm = “MD”, method.tau = “PM”)</p>
+<pre><code>
+
+### Inconsistency I2
+
+The inconsistency $I^2$ index is the sum of the squared deviations from the overall effect and weighted by the study size. Value \&lt;25% is classified as low and greater than 75% as high heterogeneity. This test can be performed using metafor package [@JSSv036i03]. The presence of high $I^2$ suggests a need to proceed to meta-regression on the data to understand the source of heterogeneity. The fixed component were the covariates which were being tested for their effect on heterogeneity. The random effect components were the sensitivity and FPR. The $I^2$ value for the TIA clinic study is 34.41%. As such meta-regression is not needed for that study. By contrast, the $I^2$ is much higher for the spot sign study, necessitating metaregression.
+
+
+
+
+::: {.cell}
+
+```{.r .cell-code}
+library(PRISMAstatement)
+
+#example from Spot sign paper. Stroke 2019
+prisma(found = 193,
+       found_other = 27,
+       no_dupes = 141, 
+       screened = 141, 
+       screen_exclusions = 3, 
+       full_text = 138,
+       full_text_exclusions = 112, 
+       qualitative = 26, 
+       quantitative = 26,
+       width = 800, height = 800)</code></pre>
+<div class="cell-output-display">
+<div class="grViz html-widget html-fill-item-overflow-hidden html-fill-item" id="htmlwidget-cef9f82853091c7f65ae" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-cef9f82853091c7f65ae">{"x":{"diagram":"digraph prisma {\n    node [shape=\"box\", fontsize = 10];\n    graph [splines=ortho, nodesep=1, dpi = 72]\n    a -> nodups;\n    b -> nodups;\n    a [label=\"Records identified through\ndatabase searching\n(n = 193)\"];\n    b [label=\"Additional records identified\nthrough other sources\n(n = 27)\"]\n    nodups -> incex;\n    nodups [label=\"Records after duplicates removed\n(n = 141)\"];\n    incex -> {ex; ft}\n    incex [label=\"Records screened\n(n = 141)\"];\n    ex [label=\"Records excluded\n(n = 3)\"];\n    {rank=same; incex ex}\n    ft -> {qual; ftex};\n    ft [label=\"Full-text articles assessed\nfor eligibility\n(n = 138)\"];\n    {rank=same; ft ftex}\n    ftex [label=\"Full-text articles excluded,\nwith reasons\n(n = 112)\"];\n    qual -> quant\n    qual [label=\"Studies included in qualitative synthesis\n(n = 26)\"];\n    quant [label=\"Studies included in\nquantitative synthesis\n(meta-analysis)\n(n = 26)\"];\n  }","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
+</div>
+<p>:::</p>
+</section>
+<section id="fixed-versus-random-effect-model" class="level3" data-number="7.0.4">
+<h3 data-number="7.0.4" class="anchored" data-anchor-id="fixed-versus-random-effect-model"><span class="header-section-number">7.0.4</span> Fixed versus random effect model</h3>
+<p>Fixed effect model assumes that the effect size originate from one homogenous population and deviation from this is due to sampling. The random effect model assumes that the effect size is a function of the study and varies study by study.</p>
+</section>
+<section id="metaanalysis-of-proportion" class="level3" data-number="7.0.5">
+<h3 data-number="7.0.5" class="anchored" data-anchor-id="metaanalysis-of-proportion"><span class="header-section-number">7.0.5</span> Metaanalysis of proportion</h3>
+<p>This is an example of metaanalysis of stroke recurrence following management in rapid TIA clinic. A variety of different methods for calculating the 95% confidence interval of the binomial distribution. The mean of the binomial distribution is given by p and the variance by <span class="math inline">\(\frac{p \times (1-p)}{n}\)</span>. The term <span class="math inline">\(z\)</span> is given by <span class="math inline">\(1-\frac{\alpha}{2}\)</span> quantile of normal distribution. A standard way of calculating the confidence interval is the Wald method <span class="math inline">\(p\pm z\times \sqrt{\frac{p \times(1-p)}{n}}\)</span>. The <a href="Freeman-Tukey">Freeman-Tukey double arcsine transformation</a>, Clopper-Pearson and Wilson methods are described in the Chapter on Statistics.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor) <span class="co">#open software metafor</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co">#create data frame dat</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co">#xi is numerator</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="co">#ni is denominator</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">model=</span><span class="fu">c</span>(<span class="st">"melbourne"</span>,<span class="st">"paris"</span>,<span class="st">"oxford"</span>,<span class="st">"stanford"</span>,<span class="st">"ottawa"</span>,<span class="st">"new zealand"</span>),</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a><span class="at">xi=</span><span class="fu">c</span>(<span class="dv">7</span>,<span class="dv">7</span>,<span class="dv">6</span>,<span class="dv">2</span>,<span class="dv">31</span>,<span class="dv">2</span>), </span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a><span class="at">ni=</span><span class="fu">c</span>(<span class="dv">468</span>,<span class="dv">296</span>, <span class="dv">281</span>,<span class="dv">223</span>,<span class="dv">982</span>,<span class="dv">172</span>))</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="co">#calculate new variable pi base on ratio xi/ni</span></span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>pi <span class="ot">&lt;-</span> <span class="fu">with</span>(dat, xi<span class="sc">/</span>ni)</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a><span class="co">#Freeman-Tukey double arcsine trasformation</span></span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">escalc</span>(<span class="at">measure=</span><span class="st">"PFT"</span>, <span class="at">xi=</span>xi, <span class="at">ni=</span>ni, <span class="at">data=</span>dat, <span class="at">add=</span><span class="dv">0</span>) </span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">method=</span><span class="st">"REML"</span>, <span class="at">data=</span>dat, <span class="at">slab=</span><span class="fu">paste</span>(model))</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a><span class="co">#create forest plot with labels</span></span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>metafor<span class="sc">::</span><span class="fu">forest</span>(res, <span class="at">transf=</span>transf.ipft.hm, <span class="at">targs=</span><span class="fu">list</span>(<span class="at">ni=</span>dat<span class="sc">$</span>ni), <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="fl">1.4</span>),<span class="at">refline=</span>res<span class="sc">$</span>beta[<span class="dv">1</span>],</span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">cex=</span>.<span class="dv">8</span>, <span class="at">ilab=</span><span class="fu">cbind</span>(dat<span class="sc">$</span>xi, dat<span class="sc">$</span>ni), </span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a>       <span class="co">#position of data on x-axis</span></span>
+<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">ilab.xpos=</span><span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">6</span>,<span class="sc">-</span>.<span class="dv">4</span>),<span class="at">digits=</span><span class="dv">3</span>)</span>
+<span id="cb31-22"><a href="#cb31-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-23"><a href="#cb31-23" aria-hidden="true" tabindex="-1"></a><span class="co">#par function combine multiple plots into one</span></span>
+<span id="cb31-24"><a href="#cb31-24" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">cex=</span>.<span class="dv">75</span>, <span class="at">font=</span><span class="dv">2</span>)</span>
+<span id="cb31-25"><a href="#cb31-25" aria-hidden="true" tabindex="-1"></a><span class="co">#position of column names on x-axis</span></span>
+<span id="cb31-26"><a href="#cb31-26" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="sc">-</span><span class="fl">1.0</span>, <span class="fl">7.5</span>, <span class="st">"model "</span>,<span class="at">pos=</span><span class="dv">4</span>)</span>
+<span id="cb31-27"><a href="#cb31-27" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">55</span>,<span class="sc">-</span>.<span class="dv">2</span>), <span class="fl">7.5</span>, <span class="fu">c</span>(<span class="st">"recurrence"</span>, <span class="st">" total subjects"</span>))</span>
+<span id="cb31-28"><a href="#cb31-28" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fl">1.4</span>,<span class="fl">7.5</span>, <span class="st">"Proportion [95% CI]"</span>, <span class="at">pos=</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(op)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Exact 95% confidence interval for proportion is provided below using the TIA data above. This solution was provided on <em>stack overflow</em>. This is performed using the <em>binomial.test</em> function.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="co">#exact confidence interval </span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">split</span>(dat, dat<span class="sc">$</span>model), </span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>       <span class="cf">function</span>(x) <span class="fu">binom.test</span>(x<span class="sc">$</span>xi, x<span class="sc">$</span>ni)<span class="sc">$</span>conf.int)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      melbourne new zealand     ottawa      oxford      paris    stanford
+[1,] 0.00603419 0.001411309 0.02154780 0.007875285 0.00955965 0.001087992
+[2,] 0.03057375 0.041370853 0.04451101 0.045893259 0.04811612 0.032020390</code></pre>
+</div>
+</div>
+<p>The data needs to be transposed using <em>t</em> function. This generates one column for lower and another for upper CI. Note that sapply returns a matrix or array and the column names have to be assigned.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co">#the data </span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>tmp <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">split</span>(dat, dat<span class="sc">$</span>model), </span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>                <span class="cf">function</span>(x) <span class="fu">binom.test</span>(x<span class="sc">$</span>xi, x<span class="sc">$</span>ni)<span class="sc">$</span>conf.int)) </span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>tmp</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   [,1]       [,2]
+melbourne   0.006034190 0.03057375
+new zealand 0.001411309 0.04137085
+ottawa      0.021547797 0.04451101
+oxford      0.007875285 0.04589326
+paris       0.009559650 0.04811612
+stanford    0.001087992 0.03202039</code></pre>
+</div>
+</div>
+<p>The exact confidence is now put back into the _dat_ data frame.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>ci.lb <span class="ot">&lt;-</span> tmp[,<span class="dv">1</span>] <span class="co">#adding column to data frame dat</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>dat<span class="sc">$</span>ci.ub <span class="ot">&lt;-</span> tmp[,<span class="dv">2</span>] <span class="co">#adding column to data frame dat</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">escalc</span>(<span class="at">measure=</span><span class="st">"PFT"</span>, <span class="at">xi=</span>xi, <span class="at">ni=</span>ni, <span class="at">data=</span>dat, <span class="at">add=</span><span class="dv">0</span>) </span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">rma.glmm</span>(<span class="at">measure=</span><span class="st">"PLO"</span>, <span class="at">xi=</span>xi, <span class="at">ni=</span>ni, <span class="at">data=</span>dat)</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="co">#insert the exact confidence interval </span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(dat, metafor<span class="sc">::</span><span class="fu">forest</span>(yi, <span class="at">ci.lb=</span>ci.lb, <span class="at">ci.ub=</span>ci.ub, </span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">ylim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.5</span>,<span class="fl">8.5</span>), </span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.1</span>,<span class="dv">1</span>), </span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">refline=</span><span class="fu">predict</span>(res, <span class="at">transf=</span>transf.ilogit)<span class="sc">$</span>pred,</span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">cex=</span>.<span class="dv">8</span>, </span>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">ilab=</span><span class="fu">cbind</span>(dat<span class="sc">$</span>xi, dat<span class="sc">$</span>ni), </span>
+<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">ilab.xpos=</span><span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">6</span>,<span class="sc">-</span>.<span class="dv">2</span>),<span class="at">digits=</span><span class="dv">3</span>))</span>
+<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">cex=</span>.<span class="dv">75</span>, <span class="at">font=</span><span class="dv">2</span>)</span>
+<span id="cb37-18"><a href="#cb37-18" aria-hidden="true" tabindex="-1"></a><span class="fu">addpoly</span>(res, <span class="at">row=</span><span class="sc">-</span><span class="dv">1</span>, <span class="at">transf=</span>transf.ilogit)</span>
+<span id="cb37-19"><a href="#cb37-19" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>)</span>
+<span id="cb37-20"><a href="#cb37-20" aria-hidden="true" tabindex="-1"></a><span class="co">#position of column names on x-axis</span></span>
+<span id="cb37-21"><a href="#cb37-21" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="sc">-</span>.<span class="dv">9</span>, <span class="fl">7.5</span>, <span class="st">"Model"</span>, <span class="at">pos=</span><span class="dv">2</span>)</span>
+<span id="cb37-22"><a href="#cb37-22" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="fu">c</span>(<span class="sc">-</span>.<span class="dv">55</span>,<span class="sc">-</span>.<span class="dv">2</span>), <span class="fl">7.5</span>, <span class="fu">c</span>(<span class="st">"recurrence"</span>, <span class="st">" total subjects"</span>))</span>
+<span id="cb37-23"><a href="#cb37-23" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>( <span class="dv">1</span>,   <span class="fl">7.5</span>, <span class="st">"Proportion [95% CI]"</span>, <span class="at">pos=</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-10-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="summary-positive-and-negative-likelihood-ratio" class="level4" data-number="7.0.5.1">
+<h4 data-number="7.0.5.1" class="anchored" data-anchor-id="summary-positive-and-negative-likelihood-ratio"><span class="header-section-number">7.0.5.1</span> Summary Positive and Negative Likelihood Ratio</h4>
+<p>Positive likelihood ratio (PLR) is the ratio of sensitivity to false positive rate (FPR); the negative (NLR) likelihood ratio is the ratio of 1-sensitivity to specificity. A PLR indicates the likelihood that a positive spot sign (test) would be expected in a patient with target disorder compared with the likelihood that the same result would be expected in a patient without target disorder. Using the recommendation by Jaeschke et al<span class="citation" data-cites="pmid8309035">(<a href="references.html#ref-pmid8309035" role="doc-biblioref">Jaeschke, Guyatt, and Sackett 1994</a>)</span> a high PLR (&gt;5) and low NLR (&lt;0.2) indicate that the test results would make moderate changes in the likelihood of hematoma growth from baseline risk. PLRs of &gt;10 and NLRs of &lt;0.1 would confer very large changes from baseline risk. The pooled likelihood ratios were used to calculate post-test odds according to Bayes’ Theorem and post-test probabilities of outcome after a positive test result for a range of possible values of baseline risk.</p>
+<section id="fagans-normogram" class="level5" data-number="7.0.5.1.1">
+<h5 data-number="7.0.5.1.1" class="anchored" data-anchor-id="fagans-normogram"><span class="header-section-number">7.0.5.1.1</span> Fagan’s normogram</h5>
+<p>Data from likelihood ratio can be used to create Fagan’s normogram.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co">#The code for this is available at </span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="co">#"https://raw.githubusercontent.com/achekroud/nomogrammer/master/nomogrammer.r" </span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nomogrammer) </span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>p<span class="ot">&lt;-</span><span class="fu">nomogrammer</span>(<span class="at">Prevalence =</span> .<span class="dv">234</span>, <span class="at">Plr =</span> <span class="fl">4.85</span>, <span class="at">Nlr =</span> <span class="fl">0.49</span>) </span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>p<span class="sc">+</span><span class="fu">ggtitle</span>(<span class="st">"Fagan's normogram for Spot Sign and ICH growth"</span>) </span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="co">#ggsave(p,file="Fagan_SpotSign.png",width=5.99,height=3.99,units="in")</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><a href="Fagan's normogram"><img src="Fagan_SpotSign.png" class="img-fluid"></a></p>
+</section>
+</section>
+</section>
+<section id="metaanalysis-of-continuous-data" class="level3" data-number="7.0.6">
+<h3 data-number="7.0.6" class="anchored" data-anchor-id="metaanalysis-of-continuous-data"><span class="header-section-number">7.0.6</span> Metaanalysis of continuous data</h3>
+<p>Metanalysis of continuous outcome data can be performed using standardised mean difference or ratio of means. It is available in the <em>meta</em> library using <em>metacont</em> function <span class="citation" data-cites="doi10.1136/ebmental-2019-300117">(<a href="references.html#ref-doi10.1136/ebmental-2019-300117" role="doc-biblioref">Balduzzi, Rücker, and Schwarzer 2019</a>)</span>.</p>
+</section>
+<section id="univariate-metaanalysis" class="level3" data-number="7.0.7">
+<h3 data-number="7.0.7" class="anchored" data-anchor-id="univariate-metaanalysis"><span class="header-section-number">7.0.7</span> Univariate metaanalysis</h3>
+<p>The univariate method of Moses-Shapiro-Littenberg combines these measures (sensitivity and specificity) into a single measure of accuracy (diagnostic odds ratio)<span class="citation" data-cites="pmid8210827">(<a href="references.html#ref-pmid8210827" role="doc-biblioref">Moses, Shapiro, and Littenberg 1993</a>)</span> .</p>
+<section id="summary-roc" class="level4" data-number="7.0.7.1">
+<h4 data-number="7.0.7.1" class="anchored" data-anchor-id="summary-roc"><span class="header-section-number">7.0.7.1</span> Summary ROC</h4>
+<p>The summary ROC curve summarises the central tendency of the ROC of the various studies for a given test <span class="citation" data-cites="pmid8210827">(<a href="references.html#ref-pmid8210827" role="doc-biblioref">Moses, Shapiro, and Littenberg 1993</a>)</span>. The diagnostic OR is related to AUC of summary ROC <span class="citation" data-cites="pmid12111876">(<a href="references.html#ref-pmid12111876" role="doc-biblioref">SD 2002</a>)</span>.</p>
+<p><span class="math inline">\(AUC=\int_0^1 \frac{1}{1+\frac{1}{DiagnosticOR*(\frac{x}{1-x})}}dx\)</span></p>
+<p>When the diagnostic OR is 1, the AUC is 0.5. A diagnostic OR of 2 corresponds to AUC of 0.61, diagnostic OR of 5 corresponds to AUC 0.75 and diagnostic OR of 10 correspond to AUC of 0.83. The diagnostic OR is related to PLR and NLR.<br>
+<span class="math inline">\(Diagnostic OR=\frac{PLR}{NLR}\)</span></p>
+</section>
+</section>
+<section id="bivariate-metaanalysis" class="level3" data-number="7.0.8">
+<h3 data-number="7.0.8" class="anchored" data-anchor-id="bivariate-metaanalysis"><span class="header-section-number">7.0.8</span> Bivariate Metaanalysis</h3>
+<p>This Moses-Shapiro-Littenberg approach has been criticized for losing data on sensitivity and specificity of the test.<span class="citation" data-cites="pmid8210827">(<a href="references.html#ref-pmid8210827" role="doc-biblioref">Moses, Shapiro, and Littenberg 1993</a>)</span> . Similar to the univariate method, the bivariate method employs a random effect to take into account the within study correlation <span class="citation" data-cites="pmid16168343">(<a href="references.html#ref-pmid16168343" role="doc-biblioref">Reitsma et al. 2005</a>)</span>. Additionally, the bivariate method also accounts for the between-study correlation in sensitivity and specificity. Bivariate analysis is performed using <em>mada</em> package. A <a href="Metaanalysis with INLA">Bayesian method for bivariate analysis</a> <em>meta4diag</em> is under Bayesian analysis chapter.</p>
+<p>The example below is taken from a metaanalysis of spot sign as predictor expansion of intracerebral hemorrhage <span class="citation" data-cites="pmid31272327">(<a href="references.html#ref-pmid31272327" role="doc-biblioref">Phan et al. 2019</a>)</span>. The data for this analysis is available in the Data-Use sub-folder.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(mada)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: mvtnorm</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: ellipse</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'ellipse'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:graphics':
+
+    pairs</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: mvmeta</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>This is mvmeta 1.0.3. For an overview type: help('mvmeta-package').</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'mvmeta'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:metafor':
+
+    blup</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:meta':
+
+    blup</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>
+Attaching package: 'mada'</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:metafor':
+
+    forest</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>The following object is masked from 'package:meta':
+
+    forest</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="co">#spot sign data</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>Data<span class="ot">&lt;-</span><span class="fu">read.csv</span>(<span class="st">"./Data-Use/ss150718.csv"</span>)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a><span class="co">#remove duplicates using subset</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a><span class="co">#another way is to use filter from dplyr</span></span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>Dat<span class="ot">&lt;-</span><span class="fu">subset</span>(Data, Data<span class="sc">$</span>retain<span class="sc">==</span><span class="st">"yes"</span>) </span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>(ss<span class="ot">&lt;-</span><span class="fu">reitsma</span>(Dat))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:  reitsma.default(data = Dat)
+
+Fixed-effects coefficients:
+              tsens     tfpr
+(Intercept)  0.2548  -1.9989
+
+27 studies, 2 fixed and 3 random-effects parameters
+  logLik       AIC       BIC  
+ 52.0325  -94.0650  -84.1201  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(ss)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:  reitsma.default(data = Dat)
+
+Bivariate diagnostic random-effects meta-analysis
+Estimation method: REML
+
+Fixed-effects coefficients
+                  Estimate Std. Error       z Pr(&gt;|z|) 95%ci.lb 95%ci.ub    
+tsens.(Intercept)    0.255      0.152   1.676    0.094   -0.043    0.553   .
+tfpr.(Intercept)    -1.999      0.097 -20.664    0.000   -2.189   -1.809 ***
+sensitivity          0.563          -       -        -    0.489    0.635    
+false pos. rate      0.119          -       -        -    0.101    0.141    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
+Variance components: between-studies Std. Dev and correlation matrix
+      Std. Dev  tsens  tfpr
+tsens    0.692  1.000     .
+tfpr     0.400 -0.003 1.000
+
+ logLik     AIC     BIC 
+ 52.033 -94.065 -84.120 
+
+AUC:  0.858
+Partial AUC (restricted to observed FPRs and normalized):  0.547
+
+I2 estimates 
+Zhou and Dendukuri approach:  10.2 % 
+Holling sample size unadjusted approaches:  64.2 - 79.9 % 
+Holling sample size adjusted approaches:  4.7 - 5 %</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">AUC</span>(<span class="fu">reitsma</span>(<span class="at">data =</span> Dat))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$AUC
+[1] 0.8576619
+
+$pAUC
+[1] 0.5474316
+
+attr(,"sroc.type")
+[1] "ruttergatsonis"</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>sumss<span class="ot">&lt;-</span><span class="fu">SummaryPts</span>(ss,<span class="at">n.iter =</span> <span class="dv">10</span><span class="sc">^</span><span class="dv">3</span>) <span class="co">#bivariate pooled LR</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(sumss)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          Mean Median  2.5%  97.5%
+posLR    4.730  4.730 3.830  5.670
+negLR    0.496  0.494 0.421  0.577
+invnegLR 2.030  2.020 1.730  2.380
+DOR      9.670  9.590 6.810 13.400</code></pre>
+</div>
+</div>
+<p>A more elegant way to perform this type of analysis is to use <a href="Iteration">iteration</a> concept with the <em>map</em> function from the <em>purr</em> library. This was illustrated in the Data Wrangling chapter whereby the data was split and the regression of sensitvity and Year of publication was performed within this iteration.</p>
+</section>
+<section id="metaanalysis-of-clinical-trial." class="level3" data-number="7.0.9">
+<h3 data-number="7.0.9" class="anchored" data-anchor-id="metaanalysis-of-clinical-trial."><span class="header-section-number">7.0.9</span> Metaanalysis of clinical trial.</h3>
+<p>Fixed effect (Peto or Mantel-Haenszel) approaches assume that the population is the same for all studies and thus each study is the source of error. Random effect (DerSimonian Laird) assumes an additional source of error between studies.The random effect approach results in more conservate estimate of effect size confidence interval. A criticism of DerSimnonian and Laird approach is that it is prone to type I error especially when the number of number of studies is small (n&lt;20) or moderate heterogeneity. It’s estimated that 25% of the significant findings with DerSimonian Laird method may be non-significant with Hartung-Knapp method (BMC Medical Research Methodology 2014, 14:25). The Hartung-Knapp method (Stat Med 2001;20:3875-89) estimate the between studies variance and treat it as fixed. It employs quantile of t-distribution rather than normal distribution. The Hartung-Knapp method is available in meta and metafor package.</p>
+<p>The data is from Jama Cardiology on Associations of Omega-3 Fatty Acid Supplement Use With Cardiovascular Disease Risks Meta-analysis of 10 Trials Involving 77917 Individuals <span class="citation" data-cites="pmid29387889">(<a href="references.html#ref-pmid29387889" role="doc-biblioref">Aung T 2018</a>)</span>. Subsequently a meta-analysis <span class="citation" data-cites="pmid31567003">(<a href="references.html#ref-pmid31567003" role="doc-biblioref">Hu 2019</a>)</span> reported that contrary to the earlier meta-analysis, Omega-3 lowers the risk of cardiovascular diseases with effect related to dose. The analysis using DerSimonian Laird and Hartung Knapp method is illustrated below.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.1.2     ✔ readr     2.1.4
+✔ forcats   1.0.0     ✔ stringr   1.5.0
+✔ ggplot2   3.5.1     ✔ tibble    3.2.1
+✔ lubridate 1.9.2     ✔ tidyr     1.3.0
+✔ purrr     1.0.1     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ tidyr::expand() masks Matrix::expand()
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+✖ tidyr::pack()   masks Matrix::pack()
+✖ readr::spec()   masks mada::spec()
+✖ tidyr::unpack() masks Matrix::unpack()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metafor)</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a><span class="co">#Omega 3 data</span></span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>Year<span class="ot">=</span><span class="fu">c</span>(<span class="dv">2010</span>,<span class="dv">2014</span>,<span class="dv">2010</span>,<span class="dv">2007</span>,<span class="dv">2010</span>,<span class="dv">2010</span>,<span class="dv">2013</span>,<span class="dv">2008</span>,<span class="dv">2012</span>,<span class="dv">1999</span>)</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>Trials<span class="ot">=</span><span class="fu">c</span>(<span class="st">"DOIT"</span>,<span class="st">"AREDS-2"</span>,<span class="st">"SU.FOL.OM3"</span>,<span class="st">"JELIS"</span>,<span class="st">"Alpha Omega"</span>,<span class="st">"OMEGA"</span>,<span class="st">"R&amp;P"</span>,<span class="st">"GISSI-HF"</span>,<span class="st">"ORIGIN"</span>,<span class="st">"GISSI-P"</span>)</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>Treatment<span class="ot">=</span><span class="fu">c</span>(<span class="dv">29</span>,<span class="dv">213</span>,<span class="dv">216</span>,<span class="dv">262</span>,<span class="dv">332</span>,<span class="dv">534</span>,<span class="dv">733</span>,<span class="dv">783</span>,<span class="dv">1276</span>,<span class="dv">1552</span>)</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>Treatment.per<span class="ot">=</span><span class="fu">c</span>(<span class="fl">10.3</span>,<span class="fl">9.9</span>,<span class="fl">17.2</span>,<span class="fl">2.8</span>,<span class="fl">13.8</span>,<span class="fl">27.7</span>,<span class="fl">11.7</span>,<span class="fl">22.4</span>,<span class="fl">20.3</span>,<span class="fl">27.4</span>)</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>Control<span class="ot">=</span><span class="fu">c</span>(<span class="dv">35</span>,<span class="dv">208</span>,<span class="dv">211</span>,<span class="dv">324</span>,<span class="dv">331</span>,<span class="dv">541</span>,<span class="dv">745</span>,<span class="dv">831</span>,<span class="dv">1295</span>,<span class="dv">1550</span>)</span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a>Control.per<span class="ot">=</span><span class="fu">c</span>(<span class="fl">12.5</span>,<span class="fl">10.1</span>,<span class="fl">16.9</span>,<span class="fl">3.5</span>,<span class="fl">13.6</span>,<span class="fl">28.6</span>, <span class="fl">11.9</span>,<span class="fl">23.9</span>,<span class="fl">20.7</span>,<span class="fl">27.3</span>)</span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a><span class="co">#combine into data frame</span></span>
+<span id="cb62-12"><a href="#cb62-12" aria-hidden="true" tabindex="-1"></a>rct<span class="ot">&lt;-</span><span class="fu">data.frame</span>(Year,Trials,Treatment,Treatment.per,Control,Control.per) <span class="sc">%&gt;%</span></span>
+<span id="cb62-13"><a href="#cb62-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Treatment.number=</span><span class="fu">round</span>(Treatment<span class="sc">*</span><span class="dv">100</span><span class="sc">/</span>Treatment.per,<span class="dv">0</span>),</span>
+<span id="cb62-14"><a href="#cb62-14" aria-hidden="true" tabindex="-1"></a>         <span class="at">Control.number=</span><span class="fu">round</span>(Control<span class="sc">*</span><span class="dv">100</span><span class="sc">/</span>Control.per,<span class="dv">0</span>), <span class="at">group=</span><span class="fu">ifelse</span>(Year<span class="sc">&gt;</span><span class="dv">2010</span>,<span class="st">"wide"</span>,<span class="st">"narrow"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb62-15"><a href="#cb62-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">ai=</span>Treatment,<span class="at">n1i=</span>Treatment.number,<span class="at">ci=</span>Control,</span>
+<span id="cb62-16"><a href="#cb62-16" aria-hidden="true" tabindex="-1"></a>         <span class="at">n2i=</span>Control.number,<span class="at">study=</span>Trials) </span>
+<span id="cb62-17"><a href="#cb62-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-18"><a href="#cb62-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-19"><a href="#cb62-19" aria-hidden="true" tabindex="-1"></a><span class="co">#peto's fixed effect method</span></span>
+<span id="cb62-20"><a href="#cb62-20" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">rma.peto</span>(<span class="at">ai=</span>ai, <span class="at">n1i=</span>n1i, <span class="at">ci=</span>ci, <span class="at">n2i=</span>n2i, <span class="at">data=</span>rct)</span>
+<span id="cb62-21"><a href="#cb62-21" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(res, <span class="at">digits=</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Equal-Effects Model (k = 10)
+
+I^2 (total heterogeneity / total variability):  0.00%
+H^2 (total variability / sampling variability): 0.93
+
+Test for Heterogeneity: 
+Q(df = 9) = 8.36, p-val = 0.50
+
+Model Results (log scale):
+
+estimate    se   zval  pval  ci.lb  ci.ub 
+   -0.04  0.02  -1.72  0.08  -0.08   0.00 
+
+Model Results (OR scale):
+
+estimate  ci.lb  ci.ub 
+    0.97   0.93   1.00 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>result<span class="ot">&lt;-</span><span class="fu">predict</span>(res, <span class="at">transf=</span>exp, <span class="at">digits=</span><span class="dv">2</span>)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="co">#forest plot</span></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>metafor<span class="sc">::</span><span class="fu">forest</span>(res, <span class="at">targs=</span><span class="fu">list</span>(<span class="at">study=</span>rct<span class="sc">$</span>study), </span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a><span class="at">main=</span><span class="st">"RCT of Omega3 fatty acid for cardiovascular disease-Peto"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-11-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The funnel plot is used here to illustrate presence or absence publication bias. In this case the funnel plot reflects the same findings as the low <span class="math inline">\(I^2\)</span> value. There is one outlier. We will explore this further with the <em>GOSH</em> plot below.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="co"># funnel plot  </span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="fu">funnel</span>(res, <span class="at">refline=</span><span class="dv">0</span>, </span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">level=</span><span class="fu">c</span>(<span class="dv">90</span>, <span class="dv">95</span>, <span class="dv">99</span>),         </span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">shade=</span><span class="fu">c</span>(<span class="st">"white"</span>, <span class="st">"gray"</span>, <span class="st">"darkgray"</span>)) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-11-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Random effect (DerSimonian Laird) assumes an additional source of error between studies when calculating odds ratio.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="co">#DL </span></span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>datO3 <span class="ot">&lt;-</span> <span class="fu">escalc</span>(<span class="at">measure =</span> <span class="st">"OR"</span>,<span class="at">ai=</span>ai, <span class="at">n1i=</span>n1i, <span class="at">ci=</span>ci, <span class="at">n2i=</span>n2i,</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">data=</span>rct) </span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>res.DL<span class="ot">&lt;-</span><span class="fu">rma</span>(yi,vi, <span class="at">method =</span> <span class="st">"DL"</span>,<span class="at">data=</span>datO3) </span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>metafor<span class="sc">::</span><span class="fu">forest</span>(res.DL,</span>
+<span id="cb66-7"><a href="#cb66-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">main=</span><span class="st">"RCT of Omega3 fatty acid for cardiovascular disease-DL"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-11-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<section id="hartung-knapp-random-effect" class="level4" data-number="7.0.9.1">
+<h4 data-number="7.0.9.1" class="anchored" data-anchor-id="hartung-knapp-random-effect"><span class="header-section-number">7.0.9.1</span> Hartung Knapp random effect</h4>
+<p>DerSimonian Laird method may not be appropriate for metaanalysis with small number of studies . The recommendation is to use the Hartung Knapp random effect method. This analysis show that inspite of the small sample size the significant findings remain.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="co">#Hartung-ignore error message </span></span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>res.HK<span class="ot">&lt;-</span><span class="fu">rma.uni</span>(yi,<span class="at">vi=</span><span class="dv">1</span><span class="sc">/</span>vi,<span class="at">method=</span><span class="st">"FE"</span>,<span class="at">knha=</span><span class="cn">TRUE</span>,<span class="at">data=</span>datO3)</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>metafor<span class="sc">::</span><span class="fu">forest</span>(res.HK,</span>
+<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">main=</span><span class="st">"RCT of Omega3 fatty acid for cardiovascular disease-HK"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-11-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Subgroup analysis is one way of exploring the data for group effect. Metaregression is illustrated later.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="co">#datO3$group&lt;-rct3$group</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="co">#plot subgroups</span></span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>res.group <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> <span class="sc">~</span> group, <span class="at">data=</span>datO3)</span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a>res.wide<span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">subset=</span>(group<span class="sc">==</span><span class="st">"wide"</span>), <span class="at">data=</span>datO3)</span>
+<span id="cb68-5"><a href="#cb68-5" aria-hidden="true" tabindex="-1"></a>res.wide</span>
+<span id="cb68-6"><a href="#cb68-6" aria-hidden="true" tabindex="-1"></a>res.narrow<span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">subset=</span>(group<span class="sc">==</span><span class="st">"narrow"</span>), <span class="at">data=</span>datO3)</span>
+<span id="cb68-7"><a href="#cb68-7" aria-hidden="true" tabindex="-1"></a>res.narrow</span>
+<span id="cb68-8"><a href="#cb68-8" aria-hidden="true" tabindex="-1"></a><span class="co">#https://stackoverflow.com/questions/39392706/using-the-r-forestplot-package-</span></span>
+<span id="cb68-9"><a href="#cb68-9" aria-hidden="true" tabindex="-1"></a><span class="co">#is-there-a-way-to-assign-variable-colors-to-boxe</span></span>
+<span id="cb68-10"><a href="#cb68-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-11"><a href="#cb68-11" aria-hidden="true" tabindex="-1"></a><span class="co">#confidence interval</span></span>
+<span id="cb68-12"><a href="#cb68-12" aria-hidden="true" tabindex="-1"></a>rmeta_conf <span class="ot">&lt;-</span> </span>
+<span id="cb68-13"><a href="#cb68-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">structure</span>(<span class="fu">list</span>(</span>
+<span id="cb68-14"><a href="#cb68-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean  =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.0676</span>), <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.0266</span>),  <span class="cn">NA</span>, <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.0352</span>)), </span>
+<span id="cb68-15"><a href="#cb68-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">lower =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.1873</span>), <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.0715</span>),  <span class="cn">NA</span>, <span class="fu">exp</span>(<span class="sc">-</span><span class="fl">0.0753</span>)),</span>
+<span id="cb68-16"><a href="#cb68-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fu">exp</span>(<span class="fl">0.0520</span>), <span class="fu">exp</span>(<span class="fl">0.0183</span>),  <span class="cn">NA</span>, <span class="fu">exp</span>(<span class="fl">0.0049</span>))),</span>
+<span id="cb68-17"><a href="#cb68-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">.Names =</span> <span class="fu">c</span>(<span class="st">"mean"</span>, <span class="st">"lower"</span>, <span class="st">"upper"</span>), </span>
+<span id="cb68-18"><a href="#cb68-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">row.names =</span> <span class="fu">c</span>(<span class="cn">NA</span>, <span class="sc">-</span><span class="dv">6</span>L), </span>
+<span id="cb68-19"><a href="#cb68-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">class =</span> <span class="st">"data.frame"</span>)</span>
+<span id="cb68-20"><a href="#cb68-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb68-21"><a href="#cb68-21" aria-hidden="true" tabindex="-1"></a><span class="co">#table data</span></span>
+<span id="cb68-22"><a href="#cb68-22" aria-hidden="true" tabindex="-1"></a>tabletext<span class="ot">&lt;-</span><span class="fu">cbind</span>(<span class="fu">c</span>(<span class="st">""</span>,<span class="st">"Trials"</span>,<span class="st">"wide"</span>,<span class="st">"narrow"</span>,<span class="cn">NA</span>,<span class="st">"Summary"</span>),</span>
+<span id="cb68-23"><a href="#cb68-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"Events"</span>,<span class="st">"(Drugs)"</span>,<span class="fu">sum</span>(<span class="fu">filter</span>(datO3,group<span class="sc">==</span><span class="st">"wide"</span>)<span class="sc">$</span>ai),</span>
+<span id="cb68-24"><a href="#cb68-24" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(<span class="fu">filter</span>(datO3,group<span class="sc">==</span><span class="st">"narrow"</span>)<span class="sc">$</span>ai),<span class="cn">NA</span>,<span class="cn">NA</span>),</span>
+<span id="cb68-25"><a href="#cb68-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">"Events"</span>,<span class="st">"(Control)"</span>,<span class="fu">sum</span>(<span class="fu">filter</span>(datO3,group<span class="sc">==</span><span class="st">"wide"</span>)<span class="sc">$</span>ci),</span>
+<span id="cb68-26"><a href="#cb68-26" aria-hidden="true" tabindex="-1"></a>      <span class="fu">sum</span>(<span class="fu">filter</span>(datO3,group<span class="sc">==</span><span class="st">"narrow"</span>)<span class="sc">$</span>ci),<span class="cn">NA</span>,<span class="cn">NA</span>),     </span>
+<span id="cb68-27"><a href="#cb68-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">""</span>,<span class="st">"OR"</span>,<span class="st">"0.934"</span>,<span class="st">"0.974"</span>,<span class="cn">NA</span>,<span class="st">"0.965"</span>)</span>
+<span id="cb68-28"><a href="#cb68-28" aria-hidden="true" tabindex="-1"></a>                 )</span>
+<span id="cb68-29"><a href="#cb68-29" aria-hidden="true" tabindex="-1"></a><span class="co">#use forestplot as another library to perform forest plot</span></span>
+<span id="cb68-30"><a href="#cb68-30" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(forestplot)</span>
+<span id="cb68-31"><a href="#cb68-31" aria-hidden="true" tabindex="-1"></a> <span class="fu">forestplot</span>(tabletext, </span>
+<span id="cb68-32"><a href="#cb68-32" aria-hidden="true" tabindex="-1"></a>       rmeta_conf,<span class="at">new_page =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb68-33"><a href="#cb68-33" aria-hidden="true" tabindex="-1"></a>       <span class="at">is.summary=</span><span class="fu">c</span>(<span class="cn">TRUE</span>,<span class="cn">TRUE</span>,<span class="fu">rep</span>(<span class="cn">FALSE</span>,<span class="dv">8</span>),<span class="cn">TRUE</span>),</span>
+<span id="cb68-34"><a href="#cb68-34" aria-hidden="true" tabindex="-1"></a>       <span class="at">clip=</span><span class="fu">c</span>(<span class="fl">0.1</span>,<span class="fl">2.5</span>), </span>
+<span id="cb68-35"><a href="#cb68-35" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlog=</span><span class="cn">TRUE</span>, </span>
+<span id="cb68-36"><a href="#cb68-36" aria-hidden="true" tabindex="-1"></a>       <span class="at">col=</span><span class="fu">fpColors</span>(<span class="at">box=</span><span class="st">"royalblue"</span>,<span class="at">line=</span><span class="st">"darkblue"</span>, <span class="at">summary=</span><span class="st">"royalblue"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Baujat plot is another method in addition to funnel plot explore heterogeneity</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="co"># adjust margins so the space is better used  </span></span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mar=</span><span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">4</span>,<span class="dv">2</span>,<span class="dv">2</span>)) <span class="co"># create Baujat plot to explore source of heterogeneity </span></span>
+<span id="cb69-3"><a href="#cb69-3" aria-hidden="true" tabindex="-1"></a><span class="fu">baujat</span>(res.DL, <span class="at">xlim=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">20</span>), <span class="at">ylim=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">0.2</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-11-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>GOSH plot explores study heterogeneity using output of fixed effect model for all possible subsets</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="do">## fit FE model to all possible subsets # uses output from DL analysis  </span></span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>sav <span class="ot">&lt;-</span> <span class="fu">gosh</span>(res.DL)  </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Fitting 1023 models (based on all possible subsets).</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="do">### create GOSH plot </span></span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a><span class="do">### red points for subsets that include and blue points </span></span>
+<span id="cb72-3"><a href="#cb72-3" aria-hidden="true" tabindex="-1"></a><span class="do">### for subsets that exclude study 16 (the ISIS-4 trial)  </span></span>
+<span id="cb72-4"><a href="#cb72-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(sav, <span class="at">out=</span><span class="fu">dim</span>(rct)[<span class="dv">1</span>], <span class="at">breaks=</span><span class="dv">100</span>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-11-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="network-metaanalysis" class="level4" data-number="7.0.9.2">
+<h4 data-number="7.0.9.2" class="anchored" data-anchor-id="network-metaanalysis"><span class="header-section-number">7.0.9.2</span> Network metaanalysis</h4>
+<p>Network metaanalysis provides an indirect method to compare different therapies. This method rank treatments using a probability measure called surface under the cumulative rank curve (SUCRA). This measure is the probability that a treatment is the best option among those tested. <span class="citation" data-cites="10.1001/jamanetworkopen.2024.11735">(<a href="references.html#ref-10.1001/jamanetworkopen.2024.11735" role="doc-biblioref">Lim, Ma, Ly, et al. 2024</a>)</span>. One R library is the Bayesian NMA with the BUGSnet (Bayesian Inference Using Gibbs Sampling to Conduct an NMA) and JAGS (Just Another Gibbs Sampler) packages. The BUGSnet library is recommended for NMA because it provides the necessary output required by various societies including the International Society of Pharmacoeconomics and Outcomes–Academy of Managed Care Pharmacy–National Pharmaceutical Council.&nbsp;</p>
+</section>
+</section>
+<section id="metaregression" class="level3" data-number="7.0.10">
+<h3 data-number="7.0.10" class="anchored" data-anchor-id="metaregression"><span class="header-section-number">7.0.10</span> Metaregression</h3>
+<p>Metaregression is used to explain heterogeneity in the data. This is first done for <em>tsens</em></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb73"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a href="#cb73-1" aria-hidden="true" tabindex="-1"></a><span class="co">#separate metaregression for tsens and tfpr</span></span>
+<span id="cb73-2"><a href="#cb73-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb73-3"><a href="#cb73-3" aria-hidden="true" tabindex="-1"></a><span class="co">#tsens - setting single or multicentre for spot sign metaanalysis</span></span>
+<span id="cb73-4"><a href="#cb73-4" aria-hidden="true" tabindex="-1"></a>dat1<span class="ot">&lt;-</span><span class="fu">subset</span>(Dat, Dat<span class="sc">$</span>result_id<span class="sc">==</span><span class="dv">1</span> )</span>
+<span id="cb73-5"><a href="#cb73-5" aria-hidden="true" tabindex="-1"></a>(metass<span class="ot">&lt;-</span><span class="fu">reitsma</span>(dat1, <span class="at">formula =</span> <span class="fu">cbind</span>(tsens,tfpr)<span class="sc">~</span>PubYear<span class="sc">+</span>Study.type<span class="sc">+</span>Setting<span class="sc">+</span>Quality.assessment)) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:  reitsma.default(data = dat1, formula = cbind(tsens, tfpr) ~ PubYear + 
+    Study.type + Setting + Quality.assessment)
+
+Fixed-effects coefficients:
+                       tsens       tfpr
+(Intercept)         298.7348  -164.8603
+PubYear              -0.1484     0.0828
+Study.typeRetro       0.3554    -0.1489
+SettingSingle         0.2283    -0.1301
+Quality.assessment   -0.0040    -0.0834
+
+26 studies, 10 fixed and 3 random-effects parameters
+  logLik       AIC       BIC  
+ 48.5386  -71.0771  -45.7109  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(metass)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:  reitsma.default(data = dat1, formula = cbind(tsens, tfpr) ~ PubYear + 
+    Study.type + Setting + Quality.assessment)
+
+Bivariate diagnostic random-effects meta-regression
+Estimation method: REML
+
+Fixed-effects coefficients
+                         Estimate Std. Error      z Pr(&gt;|z|) 95%ci.lb 95%ci.ub
+tsens.(Intercept)         298.735    143.547  2.081    0.037   17.387  580.083
+tsens.PubYear              -0.148      0.071 -2.078    0.038   -0.288   -0.008
+tsens.Study.typeRetro       0.355      0.310  1.146    0.252   -0.253    0.963
+tsens.SettingSingle         0.228      0.495  0.462    0.644   -0.741    1.198
+tsens.Quality.assessment   -0.004      0.050 -0.081    0.936   -0.102    0.094
+tfpr.(Intercept)         -164.860     80.574 -2.046    0.041 -322.783   -6.938
+tfpr.PubYear                0.083      0.040  2.066    0.039    0.004    0.161
+tfpr.Study.typeRetro       -0.149      0.172 -0.865    0.387   -0.486    0.188
+tfpr.SettingSingle         -0.130      0.276 -0.471    0.638   -0.672    0.412
+tfpr.Quality.assessment    -0.083      0.026 -3.190    0.001   -0.135   -0.032
+                           
+tsens.(Intercept)         *
+tsens.PubYear             *
+tsens.Study.typeRetro      
+tsens.SettingSingle        
+tsens.Quality.assessment   
+tfpr.(Intercept)          *
+tfpr.PubYear              *
+tfpr.Study.typeRetro       
+tfpr.SettingSingle         
+tfpr.Quality.assessment  **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
+Variance components: between-studies Std. Dev and correlation matrix
+      Std. Dev tsens  tfpr
+tsens    0.657 1.000     .
+tfpr     0.297 0.312 1.000
+
+ logLik     AIC     BIC 
+ 48.539 -71.077 -45.711 
+
+
+I2 estimates 
+Zhou and Dendukuri approach:  0 % 
+Holling sample size unadjusted approaches:  66.8 - 80.5 % 
+Holling sample size adjusted approaches:  5.4 - 5.8 %</code></pre>
+</div>
+</div>
+<p>Plot year against tsens from metaregression</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="co">#using output from spot sign</span></span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>ssr<span class="ot">&lt;-</span><span class="fu">as.data.frame</span>(ss<span class="sc">$</span>residuals)</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a><span class="co">#convert character to year</span></span>
+<span id="cb77-7"><a href="#cb77-7" aria-hidden="true" tabindex="-1"></a>ssr<span class="sc">$</span>Year<span class="ot">&lt;-</span><span class="fu">as.Date</span>(<span class="fu">as.character</span>(Dat<span class="sc">$</span>PubYear),<span class="st">"%Y"</span>)</span>
+<span id="cb77-8"><a href="#cb77-8" aria-hidden="true" tabindex="-1"></a>ssr<span class="sc">$</span>Quality<span class="ot">&lt;-</span>Dat<span class="sc">$</span>Quality.assessment</span>
+<span id="cb77-9"><a href="#cb77-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ssr, <span class="fu">aes</span>(<span class="at">x=</span>ssr<span class="sc">$</span>Year,<span class="at">y=</span>ssr<span class="sc">$</span>tsens))<span class="sc">+</span><span class="fu">geom_point</span>()<span class="sc">+</span></span>
+<span id="cb77-10"><a href="#cb77-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_date</span>()<span class="sc">+</span><span class="fu">geom_smooth</span>(<span class="at">method=</span><span class="st">"lm"</span>)<span class="sc">+</span></span>
+<span id="cb77-11"><a href="#cb77-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggtitle</span>(<span class="st">"Relationship between transformed sensitivity and Publication Year"</span>)<span class="sc">+</span></span>
+<span id="cb77-12"><a href="#cb77-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Year"</span>,<span class="at">y=</span><span class="st">"transformed sensitivity"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="metaanalysis_mirror_files/figure-html/metaanalysis-11-8-1-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Metaregression is performed for <em>tfpr</em>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a><span class="co">#tfpr - setting single or multicentre for spot sign metaanalysis</span></span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>dat1<span class="ot">&lt;-</span><span class="fu">subset</span>(Dat, Dat<span class="sc">$</span>result_id<span class="sc">==</span><span class="dv">1</span> ) </span>
+<span id="cb79-4"><a href="#cb79-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb79-5"><a href="#cb79-5" aria-hidden="true" tabindex="-1"></a>(metassfull<span class="ot">&lt;-</span><span class="fu">reitsma</span>(dat1, <span class="at">formula =</span> <span class="fu">cbind</span>(tsens,tfpr)<span class="sc">~</span>         PubYear<span class="sc">+</span>clinical<span class="sc">+</span>Study.type<span class="sc">+</span>CTA6hrs<span class="sc">+</span>Setting<span class="sc">+</span>Quality.assessment)) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:  reitsma.default(data = dat1, formula = cbind(tsens, tfpr) ~ PubYear + 
+    clinical + Study.type + CTA6hrs + Setting + Quality.assessment)
+
+Fixed-effects coefficients:
+                       tsens       tfpr
+(Intercept)         297.5416  -144.2754
+PubYear              -0.1480     0.0724
+clinical             -0.4703    -0.1810
+Study.typeRetro       0.4884    -0.0989
+CTA6hrsyes           -0.2141    -0.2342
+SettingSingle         0.2568    -0.1435
+Quality.assessment    0.0130    -0.0738
+
+26 studies, 14 fixed and 3 random-effects parameters
+  logLik       AIC       BIC  
+ 48.4477  -62.8955  -29.7243  </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(metassfull)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:  reitsma.default(data = dat1, formula = cbind(tsens, tfpr) ~ PubYear + 
+    clinical + Study.type + CTA6hrs + Setting + Quality.assessment)
+
+Bivariate diagnostic random-effects meta-regression
+Estimation method: REML
+
+Fixed-effects coefficients
+                         Estimate Std. Error      z Pr(&gt;|z|) 95%ci.lb 95%ci.ub
+tsens.(Intercept)         297.542    150.543  1.976    0.048    2.482  592.601
+tsens.PubYear              -0.148      0.075 -1.977    0.048   -0.295   -0.001
+tsens.clinical             -0.470      0.333 -1.411    0.158   -1.124    0.183
+tsens.Study.typeRetro       0.488      0.321  1.523    0.128   -0.140    1.117
+tsens.CTA6hrsyes           -0.214      0.322 -0.665    0.506   -0.845    0.417
+tsens.SettingSingle         0.257      0.495  0.519    0.604   -0.714    1.228
+tsens.Quality.assessment    0.013      0.051  0.255    0.799   -0.087    0.113
+tfpr.(Intercept)         -144.275     82.720 -1.744    0.081 -306.403   17.852
+tfpr.PubYear                0.072      0.041  1.761    0.078   -0.008    0.153
+tfpr.clinical              -0.181      0.187 -0.969    0.333   -0.547    0.185
+tfpr.Study.typeRetro       -0.099      0.177 -0.558    0.577   -0.446    0.249
+tfpr.CTA6hrsyes            -0.234      0.177 -1.322    0.186   -0.581    0.113
+tfpr.SettingSingle         -0.144      0.274 -0.524    0.600   -0.680    0.393
+tfpr.Quality.assessment    -0.074      0.027 -2.774    0.006   -0.126   -0.022
+                           
+tsens.(Intercept)         *
+tsens.PubYear             *
+tsens.clinical             
+tsens.Study.typeRetro      
+tsens.CTA6hrsyes           
+tsens.SettingSingle        
+tsens.Quality.assessment   
+tfpr.(Intercept)          .
+tfpr.PubYear              .
+tfpr.clinical              
+tfpr.Study.typeRetro       
+tfpr.CTA6hrsyes            
+tfpr.SettingSingle         
+tfpr.Quality.assessment  **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1 
+
+Variance components: between-studies Std. Dev and correlation matrix
+      Std. Dev tsens  tfpr
+tsens    0.650 1.000     .
+tfpr     0.285 0.188 1.000
+
+ logLik     AIC     BIC 
+ 48.448 -62.895 -29.724 
+
+
+I2 estimates 
+Zhou and Dendukuri approach:  0 % 
+Holling sample size unadjusted approaches:  66.8 - 80.5 % 
+Holling sample size adjusted approaches:  5.4 - 5.8 %</code></pre>
+</div>
+</div>
+<section id="combining-data-from-rct-and-observational-studies" class="level4" data-number="7.0.10.1">
+<h4 data-number="7.0.10.1" class="anchored" data-anchor-id="combining-data-from-rct-and-observational-studies"><span class="header-section-number">7.0.10.1</span> Combining data from RCT and observational studies</h4>
+<p>The issue regarding combining data from RCT and observational studies in the setting of an intervention is complex (AM J Epidemiol 2007;166:1203–1209 and N Engl J Med 2000; 342:1887-1892). Some investigators argued that inclusion of well conducted observational studies is appropriate. One way to resolve this issue is to perform multilevel random‐effects meta‐analysis with grouping of the type of study <span class="citation" data-cites="doi:10.1161/JAHA.123.032471">(<a href="references.html#ref-doi:10.1161/JAHA.123.032471" role="doc-biblioref">Lim, Ma, Johnston, et al. 2024</a>)</span>.</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list" style="display: none">
+<div id="ref-pmid29387889" class="csl-entry" role="listitem">
+Aung T, Kromhout D, Halsey J. 2018. <span>“Associations of Omega-3 Fatty Acid Supplement Use with Cardiovascular Disease Risks: Meta-Analysis of 10 Trials Involving 77 917 Individuals.”</span> <em>Jama Cardiol</em>, March. <a href="https://doi.org/doi: 10.1001/jamacardio.2017.5205">https://doi.org/doi: 10.1001/jamacardio.2017.5205</a>.
+</div>
+<div id="ref-doi10.1136/ebmental-2019-300117" class="csl-entry" role="listitem">
+Balduzzi, Sara, Gerta Rücker, and Guido Schwarzer. 2019. <span>“How to Perform a Meta-Analysis with <span>R</span>: A Practical Tutorial.”</span> <em>Evidence-Based Mental Health</em>, no. 22: 153–60.
+</div>
+<div id="ref-pmid31567003" class="csl-entry" role="listitem">
+Hu, Hu, Y. 2019. <span>“Marine Omega‐3 Supplementation and Cardiovascular Disease: An Updated Meta‐analysis of 13 Randomized Controlled Trials Involving 127 477 Participants.”</span> <em>JAHA</em>, September. https://doi.org/<a href="https://doi.org/10.1161/JAHA.119.013543">https://doi.org/10.1161/JAHA.119.013543</a>.
+</div>
+<div id="ref-pmid8309035" class="csl-entry" role="listitem">
+Jaeschke, R., G. H. Guyatt, and D. L. Sackett. 1994. <span>“<span class="nocase"><span>U</span>sers’ guides to the medical literature. <span>I</span><span>I</span><span>I</span>. <span>H</span>ow to use an article about a diagnostic test. <span>B</span>. <span>W</span>hat are the results and will they help me in caring for my patients? <span>T</span>he <span>E</span>vidence-<span>B</span>ased <span>M</span>edicine <span>W</span>orking <span>G</span>roup</span>.”</span> <em>JAMA</em> 271 (9): 703–7.
+</div>
+<div id="ref-doi:10.1161/JAHA.123.032471" class="csl-entry" role="listitem">
+Lim, Andy, Henry Ma, S. Claiborne Johnston, Shaloo Singhal, Subramanian Muthusamy, Yongjun Wang, Yuesong Pan, et al. 2024. <span>“Ninety‐day Stroke Recurrence in Minor Stroke: Systematic Review and Meta‐analysis of Trials and Observational Studies.”</span> <em>Journal of the American Heart Association</em> 13 (9): e032471. <a href="https://doi.org/10.1161/JAHA.123.032471">https://doi.org/10.1161/JAHA.123.032471</a>.
+</div>
+<div id="ref-10.1001/jamanetworkopen.2024.11735" class="csl-entry" role="listitem">
+Lim, Andy, Henry Ma, John Ly, Shaloo Singhal, Yuesong Pan, Yongjun Wang, S. Claiborne Johnston, and Thanh G. Phan. 2024. <span>“Comparison of Dual Antiplatelet Therapies for Minor, Nondisabling, Acute Ischemic Stroke: A Bayesian Network Meta-Analysis.”</span> <em>JAMA Network Open</em> 7 (5): e2411735–35. <a href="https://doi.org/10.1001/jamanetworkopen.2024.11735">https://doi.org/10.1001/jamanetworkopen.2024.11735</a>.
+</div>
+<div id="ref-doi:10.1177/0962280216669183" class="csl-entry" role="listitem">
+Luo, Dehui, Xiang Wan, Jiming Liu, and Tiejun Tong. 2018. <span>“Optimally Estimating the Sample Mean from the Sample Size, Median, Mid-Range, and/or Mid-Quartile Range.”</span> <em>Statistical Methods in Medical Research</em> 27 (6): 1785–805. <a href="https://doi.org/10.1177/0962280216669183">https://doi.org/10.1177/0962280216669183</a>.
+</div>
+<div id="ref-pmid36412105" class="csl-entry" role="listitem">
+McGrath, Sean, Stephan Katzenschlager, Alexander J. Zimmer, Alexander Seitel, Russell J. Steele, and Andrea Benedetti. 2022. <span>“Standard Error Estimation in Meta-Analysis of Studies Reporting Medians.”</span> <em>Statistical Methods in Medical Research</em> 32: 373–88. <a href="https://doi.org/10.1177/09622802221139233">https://doi.org/10.1177/09622802221139233</a>.
+</div>
+<div id="ref-doi:10.1177/0962280219889080" class="csl-entry" role="listitem">
+McGrath, Sean, XiaoFei Zhao, Russell Steele, Brett D. Thombs, Andrea Benedetti, the DEPRESsion Screening Data (DEPRESSD) Collaboration, Brooke Levis, et al. 2020. <span>“Estimating the Sample Mean and Standard Deviation from Commonly Reported Quantiles in Meta-Analysis.”</span> <em>Statistical Methods in Medical Research</em> 29 (9): 2520–37. <a href="https://doi.org/10.1177/0962280219889080">https://doi.org/10.1177/0962280219889080</a>.
+</div>
+<div id="ref-pmid8210827" class="csl-entry" role="listitem">
+Moses, L. E., D. Shapiro, and B. Littenberg. 1993. <span>“<span class="nocase"><span>C</span>ombining independent studies of a diagnostic test into a summary <span>R</span><span>O</span><span>C</span> curve: data-analytic approaches and some additional considerations</span>.”</span> <em>Stat Med</em> 12 (14): 1293–1316.
+</div>
+<div id="ref-pmid31272327" class="csl-entry" role="listitem">
+Phan, T. G., N. Krishnadas, V. W. Y. Lai, M. Batt, L. A. Slater, R. V. Chandra, V. Srikanth, and H. Ma. 2019. <span>“<span class="nocase"><span>M</span>eta-<span>A</span>nalysis of <span>A</span>ccuracy of the <span>S</span>pot <span>S</span>ign for <span>P</span>redicting <span>H</span>ematoma <span>G</span>rowth and <span>C</span>linical <span>O</span>utcomes</span>.”</span> <em>Stroke</em> 50 (8): 2030–36.
+</div>
+<div id="ref-pmid16168343" class="csl-entry" role="listitem">
+Reitsma, J. B., A. S. Glas, A. W. Rutjes, R. J. Scholten, P. M. Bossuyt, and A. H. Zwinderman. 2005. <span>“<span class="nocase"><span>B</span>ivariate analysis of sensitivity and specificity produces informative summary measures in diagnostic reviews</span>.”</span> <em>J Clin Epidemiol</em> 58 (10): 982–90.
+</div>
+<div id="ref-pmid12111876" class="csl-entry" role="listitem">
+SD, Walter. 2002. <span>“Properties of the Summary Receiver Operating Characteristic (SROC) Curve for Diagnostic Test Data.”</span> <em>Stat Med</em> 21: 1237–56. <a href="https://doi.org/10.1002/sim.1099">https://doi.org/10.1002/sim.1099</a>.
+</div>
+<div id="ref-pmid37161735" class="csl-entry" role="listitem">
+Shi, Jiandong, Dehui Luo, Xiang Wan, Yue Liu, Jiming Liu, Zhaoxiang Bian, and Tiejun Tong. 2023. <span>“Detecting the Skewness of Data from the Five-Number Summary and Its Application in Meta-Analysis.”</span> <em>Statistical Methods in Medical Research</em> 32 (7): 1338–60. <a href="https://doi.org/10.1177/09622802231172043">https://doi.org/10.1177/09622802231172043</a>.
+</div>
+<div id="ref-JSSv036i03" class="csl-entry" role="listitem">
+Viechtbauer, Wolfgang. 2010. <span>“Conducting Meta-Analyses in r with the Metafor Package.”</span> <em>Journal of Statistical Software</em> 36 (3): 1–48. <a href="https://doi.org/10.18637/jss.v036.i03">https://doi.org/10.18637/jss.v036.i03</a>.
+</div>
+<div id="ref-pmid25524443" class="csl-entry" role="listitem">
+Wan, Wang, X. 2014. <span>“Estimating the Sample Mean and Standard Deviation from the Sample Size, Median, Range and/or Interquartile Range.”</span> <em>BMC Med Res Methodol</em>, December. https://doi.org/<a href="https://doi.org/10.1186/1471-2288-14-135">https://doi.org/10.1186/1471-2288-14-135</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./statistics_mirror.html" class="pagination-link" aria-label="Statistics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Statistics</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
