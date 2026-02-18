@@ -1,0 +1,119 @@
+## Signal processing
+
+## ECG
+
+The ECG records the electrical signal from the heart. In a clinical record it is performed as a 12 lead recording. The ECG contains an initial P wave which originates from the atrium. The P wave is absent in patients with atrial fibrillation. The RR interval is used to measure the heart rate. A false assumption is that the heart rate is constant but measurement shows beat to beat variation. Heart rate variability is a feature of health.
+
+#### ECG data
+
+The ecg dataset of one patient contains 2048 observations collected at a rate of 180 samples per second.
+
+```{r Data-Wrangling-Signal-1, warning=F}
+library(ade4)
+data("ecg") #ts object
+#Time Series:
+#Start = 0.31 
+#End = 11.6822222222222 
+#Frequency = 180
+head(ecg)
+```
+
+```{r Data-Wrangling-Signal-1-1, warning=F}
+plot(ecg)
+```
+
+Let's look now at the Hart dataset.
+
+```{r Data-Wrangling-Signal-1-2, warning=F}
+
+ECG<-read.csv("../../DataMining/python_journey/Heart/ECG/data.csv")
+
+#ECG is a dataframe object
+
+plot(as.ts(ECG)) # from base R
+
+```
+
+create a ts object by providing starting and end time and frequency. the plot of the data now has a new x limit.
+
+```{r Data-Wrangling-Signal-1-3, warning=F}
+
+ECG1<-ts(ECG$hart, start=c(0.31,13.7), frequency=180)
+
+plot(ECG1)
+```
+
+```{r Data-Wrangling-Signal-1-4, warning=F}
+EEGECG<-read.csv("../../DataMining/python_journey/Heart/ECG/eeg_stroke_ecg.csv")
+
+#this data has 2 columns time and ECG
+
+plot(as.ts(EEGECG$ECG))
+
+ECG2<-ts(EEGECG$ECG, start=c(0.31,6.75), frequency=60)
+plot(ECG2)
+
+```
+
+Data from Samsung smart watch series 5, acquired for 30 seconds at 500 Hz
+
+```{r Data-Wrangling-Signal-1-4-1, warning=F}
+library(tidyverse)
+ecg<-read.csv("./Ext-Data/20240226094349.csv") 
+ecg1<-ts(ecg$Lead, frequency = 500)
+plot(ecg1)
+
+```
+
+Here we illustrate the use of *RHRV* package to analyse ECG signal [@doi10.1007/978-3-319-65355-6]. The code is provided on the RHRV website <https://rhrv.r-forge.r-project.org/documentation.html.> The example.beats data was download from this website and stored in the Data-Use folder. Here we make changes regarding the path of the data.
+
+```{r Data-Wrangling-Signal-1-5, warning=F}
+library(RHRV)
+
+hrv.data = CreateHRVData()
+hrv.data = SetVerbose(hrv.data, TRUE)
+
+#setwd("C:/RHRV")
+hrv.data = LoadBeatAscii(hrv.data, "example.beats.txt", 
+                         RecordPath = "./Data-Use/" )
+
+plot(hrv.data$Beat$Time)
+
+hrv.data = BuildNIHR(hrv.data)
+PlotNIHR(hrv.data)
+
+hrv.data = FilterNIHR(hrv.data)
+PlotNIHR(hrv.data)
+
+
+```
+
+## EEG signal processing
+
+The *eegUtils* package has useful methods for plotting EEG. <https://craddm.github.io/eegUtils/index.html.> According to the site, it has functions for importing data from Biosemi, Brain Vision Analyzer, and EEGLAB.
+
+```{r Data-Wrangling-Signal-2, warning=F}
+
+#devtools::install_github("mne-tools/mne-r")
+#remotes::install_github("craddm/eegUtils@develop")
+library(eegUtils)
+plot_butterfly(demo_epochs)
+```
+
+```{r Data-Wrangling-Signal-2-1, warning=F}
+topoplot(demo_epochs, 
+         time_lim = c(.22, .25 ))
+```
+
+The following data is from <https://datashare.ed.ac.uk/handle/10283/2189>
+
+```{r Data-Wrangling-Signal-2-2, warning=F, eval=F}
+library(eegUtils)
+library(R.matlab)
+limo_test <- import_set("limo_dataset_S1.set")
+limo_cont <- R.matlab::readMat("continuous_variable.mat")
+limo_cat <- readr::read_csv("categorical_variable.txt",
+                            col_names = c("cond_lab"))
+```
+
+The *MNE-R* package is an interface to *MNE* package in Python. It is an excellent package for signal processing.

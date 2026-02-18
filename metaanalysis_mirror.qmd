@@ -1,0 +1,535 @@
+# Metaanalysis
+
+During journal club, junior doctors are often taught about the importance of metaanalysis. It is worth knowing how to perform a metaanalysis in order to critique the study. This is an important issue as the junior doctor is supervised by someone who a content expert but not necessarily a method expert. Metaanalysis can be performed for clinical trials, cohort studies or diagnostic studies. As an example, it is not well known outside of statistics journal that the bivariate analysis is the preferred method to evaluate diagnostic studies [@pmid16168343]. By contrast, the majority of metaanalysis of diagnostic studies uses the univariate method of Moses and Littenberg [@pmid8210827]. This issue will be expanded below.
+
+### Quality of study
+
+All studies require evaluation of the quality of the individual studies. This can be done with the QUADAS2 tool, available at <https://annals.org/aim/fullarticle/474994/quadas-2-revised-tool-quality-assessment-diagnostic-accuracy-studies.>
+
+### PRISMA
+
+The PRISMA statement is useful for understanding the search strategy and the papers removed and retained in the metaanalysis. An example of generating the statement is provided below in R. The example given here is from a paper on the use of spot sign to predict enlargment of intracerebral hemorrhage [@pmid31272327].
+
+```{r metaanalysis-1}
+library(PRISMAstatement)
+#example from Spot sign paper. Stroke 2019
+prisma(found = 193,
+       found_other = 27,
+       no_dupes = 141, 
+       screened = 141, 
+       screen_exclusions = 3, 
+       full_text = 138,
+       full_text_exclusions = 112, 
+       qualitative = 26, 
+       quantitative = 26,
+       width = 800, height = 800)
+
+
+```
+
+This example of flow diagram is generated using DiagrammeR.
+
+```{r metaanalysis-1-1}
+#https://rich-iannone.github.io/DiagrammeR/graphviz_and_mermaid.html#attributes
+library(DiagrammeR)
+grViz("
+digraph boxes_and_circles {
+
+  # a 'graph' statement
+  graph [overlap = true, fontsize = 10]
+
+  # several 'node' statements
+  node [shape = box,
+        fontname = Helvetica]
+  Stroke
+
+  node [shape = oval,
+        fixedsize = false,
+        color=red,
+        width = 0.9] 
+  Hypertension; 'No Hypertension'
+  
+  node [shape= circle,
+  fontcolor=red,
+        color=blue,
+        fixedsize=false]
+
+  Hypokalemia; 'No Hypokalemia'        
+
+  # several 'edge' statements
+  edge [arrowhead=diamond]
+  
+  Stroke->{Hypertension, 'No Hypertension'}
+  Hypertension->{Hypokalemia, 'No Hypokalemia'}
+  
+}
+
+")
+
+
+```
+
+An alternative plot to the diagram above.
+
+```{r metaanalysis-1-2}
+## alternative
+
+grViz("digraph flowchart {
+      # node definitions with substituted label text
+      node [fontname = Helvetica, shape = rectangle]        
+      tab1 [label = '@@1']
+      tab2 [label = '@@2']
+      tab3 [label = '@@3']
+      tab4 [label = '@@4']
+      tab5 [label = '@@5']
+
+ 
+# edge definitions with the node IDs
+      tab1 -> tab3 
+      tab1-> tab2 
+      #tab2->tab3
+      tab2 -> tab4 
+      tab2-> tab5;
+      }
+
+      [1]: 'Stroke n=19'
+      [2]: 'Hypertension n=10'
+      [3]: 'No Hypertension n=9'
+      [4]: 'Hypokalemia n=?'
+      [5]: 'No Hypokalemia n=?'
+      ")
+```
+
+### Conversion of median to mean
+
+One issue with performing metaanalysis is that one paper may report mean and another report median age. The formula for the mean is given by $\frac{a+2m+b}{4}$ where *m* is the median, *a* is the upper and *b* is the lower range [@pmid25524443]. The variance is given by $S^2=\frac{1}{12}(\frac{(a+2m+b)^2}{4}+{(b-a)^2})$. This formula requires examination of the data such as the figure to obtain the upper and lower range. These changes are incorporated into *meta* libray using *meatamean* function [@doi10.1136/ebmental-2019-300117]. More recently, investigators suggest to also consider the skewness of the data from the 5 number summary data [@pmid37161735]. The argument *method.mean* in function *metamean* is used to specify the method for estimating the mean. In this case we chose the Luo method for illustration Luo [@doi:10.1177/0962280216669183]. See the help page by typing question mark before *metamean* for more options.
+
+```{r metaanalysis-2}
+library(meta)  
+#NIHSS data from ANGEL large core trial in NEJM 2023 
+metamean(q1=4,q3=20,median=16,n=230, method.mean = "Luo")  
+```
+
+Here the same data is used for the McGrath method [@doi:10.1177/0962280219889080].
+
+```{r metaanalysis-3}
+metamean(q1=4,q3=20,median=16,n=230, method.mean = "QE-McGrath") 
+```
+
+The conversion from median to mean in *metafor* is performed using *conv.fivenum* function [@JSSv036i03]. There is an update on the *metafor* page as well as discussion on alternate approach. The default method of this function is to use the methods by Luo [@doi:10.1177/0962280216669183], Wan [@pmid25524443] and Shi [@pmid37161735]
+
+```{r metaanalysis-4}
+library(metafor)
+# example data frame
+EstMean <- data.frame(Paper=c(1:4,NA), min=c(1,2,NA,2,NA), q1=c(NA,NA,4,4,NA),
+                  median=c(5,6,6,6,NA), q3=c(NA,NA,10,10,NA),
+                  max=c(12,14,NA,14,NA),
+                  mean=c(NA,NA,NA,NA,7.0), sd=c(NA,NA,NA,NA,4.2),
+                  n=c(30,30,30,30,30))
+EstMean
+
+EstMean <- conv.fivenum(min=min, q1=q1, median=median, q3=q3, max=max, n=n, data=EstMean)
+
+EstMean
+```
+
+The *estmeansd* library uses quantile estimation method with *qe.mean.sd* function when the data available are the median and quartile ranges [@doi:10.1177/0962280219889080] [@pmid36412105].The approach here is to use simulation to estimate the parameters.
+
+```{r metaanalysis-5}
+library(estmeansd)  
+#data from ANGEL large core trial in NEJM 2023 
+res_qe <- bc.mean.sd(q1.val = 13, med.val = 16, 
+                     q3.val = 20, n = 230) 
+res_qe  
+```
+
+The standard error from the mean can be estimated using *get_SE* function.
+
+```{r metaanalysis-6}
+get_SE(res_qe) 
+```
+
+The *estmeansd* library uses Box-Cox method for estimating mean and sd when the data available are the median, minimum and maximum values.
+
+```{r metaanalysis-7}
+library(estmeansd)  
+res_bc <- bc.mean.sd(min.val = 13, med.val = 16, 
+                     max.val = 42, n = 230) 
+res_bc  
+```
+
+Again, the standard error from the mean can be estimated using *get_SE* function.
+
+```{r metaanalysis-7.1}
+get_SE(res_bc) 
+```
+
+Metaanalysis of continuous data is performed using the *metagen* function from *meta* library. The analysis requires the mean, the standard deviation and the total number of subjects. The function *metagen* provides output in terms of fixed and random effect model.
+
+```(r metaanalysis-8)
+library(meta)
+
+dat <-data.frame(study=c("GSR-ET","Lille","Bernese","CICAT","MRCLEAN"),
+                    mean.age=c(81, 80, 81, 77, 81),
+                    sd.age=c(5,10,11,21, 3),
+                    n.age=c(1223,    922,    1247,   2387,     3637))
+                    
+metagen(dat$mean.age, dat$sd.age, sm = "MD", method.tau = "PM")
+
+
+
+```
+
+
+### Inconsistency I2
+
+The inconsistency $I^2$ index is the sum of the squared deviations from the overall effect and weighted by the study size. Value \<25% is classified as low and greater than 75% as high heterogeneity. This test can be performed using metafor package [@JSSv036i03]. The presence of high $I^2$ suggests a need to proceed to meta-regression on the data to understand the source of heterogeneity. The fixed component were the covariates which were being tested for their effect on heterogeneity. The random effect components were the sensitivity and FPR. The $I^2$ value for the TIA clinic study is 34.41%. As such meta-regression is not needed for that study. By contrast, the $I^2$ is much higher for the spot sign study, necessitating metaregression.
+
+```{r metaanalysis-9}
+library(PRISMAstatement)
+
+#example from Spot sign paper. Stroke 2019
+prisma(found = 193,
+       found_other = 27,
+       no_dupes = 141, 
+       screened = 141, 
+       screen_exclusions = 3, 
+       full_text = 138,
+       full_text_exclusions = 112, 
+       qualitative = 26, 
+       quantitative = 26,
+       width = 800, height = 800)
+
+```
+
+### Fixed versus random effect model
+
+Fixed effect model assumes that the effect size originate from one homogenous population and deviation from this is due to sampling. The random effect model assumes that the effect size is a function of the study and varies study by study.
+
+
+
+### Metaanalysis of proportion
+
+This is an example of metaanalysis of stroke recurrence following management in rapid TIA clinic. A variety of different methods for calculating the 95% confidence interval of the binomial distribution. The mean of the binomial distribution is given by p and the variance by $\frac{p \times (1-p)}{n}$. The term $z$ is given by $1-\frac{\alpha}{2}$ quantile of normal distribution. A standard way of calculating the confidence interval is the Wald method $p\pm z\times \sqrt{\frac{p \times(1-p)}{n}}$. The [Freeman-Tukey double arcsine transformation](Freeman-Tukey), Clopper-Pearson and Wilson methods are described in the Chapter on Statistics.
+
+
+```{r metaanalysis-10, warning=F}
+library(metafor) #open software metafor
+#create data frame dat
+#xi is numerator
+#ni is denominator
+
+dat <- data.frame(model=c("melbourne","paris","oxford","stanford","ottawa","new zealand"),
+xi=c(7,7,6,2,31,2), 
+ni=c(468,296, 281,223,982,172))
+
+#calculate new variable pi base on ratio xi/ni
+dat$pi <- with(dat, xi/ni)
+
+#Freeman-Tukey double arcsine trasformation
+dat <- escalc(measure="PFT", xi=xi, ni=ni, data=dat, add=0)	
+res <- rma(yi, vi, method="REML", data=dat, slab=paste(model))
+
+#create forest plot with labels
+metafor::forest(res, transf=transf.ipft.hm, targs=list(ni=dat$ni), xlim=c(-1,1.4),refline=res$beta[1],
+       cex=.8, ilab=cbind(dat$xi, dat$ni), 
+       #position of data on x-axis
+       ilab.xpos=c(-.6,-.4),digits=3)
+
+#par function combine multiple plots into one
+op <- par(cex=.75, font=2)
+#position of column names on x-axis
+text(-1.0, 7.5, "model ",pos=4)
+text(c(-.55,-.2), 7.5, c("recurrence", " total subjects"))
+text(1.4,7.5, "Proportion [95% CI]", pos=2)
+par(op)
+```
+
+Exact 95% confidence interval for proportion is provided below using the TIA data above. This solution was provided on *stack overflow*. This is performed using the *binomial.test* function.
+
+```{r metaanalysis-10-1, warning=F}
+
+#exact confidence interval 
+sapply(split(dat, dat$model), 
+       function(x) binom.test(x$xi, x$ni)$conf.int)
+```
+
+The data needs to be transposed using *t* function. This generates one column for lower and another for upper CI. Note that sapply returns a matrix or array and the column names have to be assigned.
+
+```{r metaanalysis-10-2, warning=F}
+#the data 
+tmp <- t(sapply(split(dat, dat$model), 
+                function(x) binom.test(x$xi, x$ni)$conf.int)) 
+tmp
+```
+
+The exact confidence is now put back into the \_dat\_ data frame.
+
+```{r metaanalysis-10-3, warning=F}
+dat$ci.lb <- tmp[,1] #adding column to data frame dat
+dat$ci.ub <- tmp[,2] #adding column to data frame dat
+
+dat <- escalc(measure="PFT", xi=xi, ni=ni, data=dat, add=0)	
+res <- rma.glmm(measure="PLO", xi=xi, ni=ni, data=dat)
+
+
+#insert the exact confidence interval 
+with(dat, metafor::forest(yi, ci.lb=ci.lb, ci.ub=ci.ub, 
+  ylim=c(-1.5,8.5), 
+  xlim=c(-1.1,1), 
+  refline=predict(res, transf=transf.ilogit)$pred,
+  cex=.8, 
+  ilab=cbind(dat$xi, dat$ni), 
+  ilab.xpos=c(-.6,-.2),digits=3))
+  
+op <- par(cex=.75, font=2)
+addpoly(res, row=-1, transf=transf.ilogit)
+abline(h=0)
+#position of column names on x-axis
+text(-.9, 7.5, "Model", pos=2)
+text(c(-.55,-.2), 7.5, c("recurrence", " total subjects"))
+text( 1,   7.5, "Proportion [95% CI]", pos=2)
+
+
+```
+
+#### Summary Positive and Negative Likelihood Ratio
+
+Positive likelihood ratio (PLR) is the ratio of sensitivity to false positive rate (FPR); the negative (NLR) likelihood ratio is the ratio of 1-sensitivity to specificity. A PLR indicates the likelihood that a positive spot sign (test) would be expected in a patient with target disorder compared with the likelihood that the same result would be expected in a patient without target disorder. Using the recommendation by Jaeschke et al[@pmid8309035] a high PLR (\>5) and low NLR (\<0.2) indicate that the test results would make moderate changes in the likelihood of hematoma growth from baseline risk. PLRs of \>10 and NLRs of \<0.1 would confer very large changes from baseline risk. The pooled likelihood ratios were used to calculate post-test odds according to Bayes’ Theorem and post-test probabilities of outcome after a positive test result for a range of possible values of baseline risk.
+
+##### Fagan's normogram
+
+Data from likelihood ratio can be used to create Fagan's normogram.
+
+```{r metaanalysis-10-4, eval=F}
+#The code for this is available at 
+#"https://raw.githubusercontent.com/achekroud/nomogrammer/master/nomogrammer.r" 
+library(nomogrammer) 
+p<-nomogrammer(Prevalence = .234, Plr = 4.85, Nlr = 0.49) 
+p+ggtitle("Fagan's normogram for Spot Sign and ICH growth") 
+
+#ggsave(p,file="Fagan_SpotSign.png",width=5.99,height=3.99,units="in")
+```
+
+[![](Fagan_SpotSign.png)](Fagan's%20normogram)
+
+### Metaanalysis of continuous data
+
+Metanalysis of continuous outcome data can be performed using standardised mean difference or ratio of means. It is available in the *meta* library using *metacont* function [@doi10.1136/ebmental-2019-300117].
+
+### Univariate metaanalysis
+
+The univariate method of Moses-Shapiro-Littenberg combines these measures (sensitivity and specificity) into a single measure of accuracy (diagnostic odds ratio)[@pmid8210827] .
+
+#### Summary ROC
+
+The summary ROC curve summarises the central tendency of the ROC of the various studies for a given test [@pmid8210827]. The diagnostic OR is related to AUC of summary ROC [@pmid12111876].
+
+$AUC=\int_0^1 \frac{1}{1+\frac{1}{DiagnosticOR*(\frac{x}{1-x})}}dx$
+
+When the diagnostic OR is 1, the AUC is 0.5. A diagnostic OR of 2 corresponds to AUC of 0.61, diagnostic OR of 5 corresponds to AUC 0.75 and diagnostic OR of 10 correspond to AUC of 0.83. The diagnostic OR is related to PLR and NLR.\
+$Diagnostic OR=\frac{PLR}{NLR}$
+
+### Bivariate Metaanalysis
+
+This Moses-Shapiro-Littenberg approach has been criticized for losing data on sensitivity and specificity of the test.[@pmid8210827] . Similar to the univariate method, the bivariate method employs a random effect to take into account the within study correlation [@pmid16168343]. Additionally, the bivariate method also accounts for the between-study correlation in sensitivity and specificity. Bivariate analysis is performed using *mada* package. A [Bayesian method for bivariate analysis](Metaanalysis%20with%20INLA) *meta4diag* is under Bayesian analysis chapter.
+
+The example below is taken from a metaanalysis of spot sign as predictor expansion of intracerebral hemorrhage [@pmid31272327]. The data for this analysis is available in the Data-Use sub-folder.
+
+```{r metaanalysis-11, warning=F}
+library(mada)
+#spot sign data
+Data<-read.csv("./Data-Use/ss150718.csv")
+
+#remove duplicates using subset
+#another way is to use filter from dplyr
+Dat<-subset(Data, Data$retain=="yes") 
+(ss<-reitsma(Dat))
+summary(ss)
+AUC(reitsma(data = Dat))
+sumss<-SummaryPts(ss,n.iter = 10^3) #bivariate pooled LR
+summary(sumss)
+```
+
+A more elegant way to perform this type of analysis is to use [iteration](Iteration) concept with the *map* function from the *purr* library. This was illustrated in the Data Wrangling chapter whereby the data was split and the regression of sensitvity and Year of publication was performed within this iteration.
+
+### Metaanalysis of clinical trial.
+
+Fixed effect (Peto or Mantel-Haenszel) approaches assume that the population is the same for all studies and thus each study is the source of error. Random effect (DerSimonian Laird) assumes an additional source of error between studies.The random effect approach results in more conservate estimate of effect size confidence interval. A criticism of DerSimnonian and Laird approach is that it is prone to type I error especially when the number of number of studies is small (n\<20) or moderate heterogeneity. It's estimated that 25% of the significant findings with DerSimonian Laird method may be non-significant with Hartung-Knapp method (BMC Medical Research Methodology 2014, 14:25). The Hartung-Knapp method (Stat Med 2001;20:3875-89) estimate the between studies variance and treat it as fixed. It employs quantile of t-distribution rather than normal distribution. The Hartung-Knapp method is available in meta and metafor package.
+
+The data is from Jama Cardiology on Associations of Omega-3 Fatty Acid Supplement Use With Cardiovascular Disease Risks Meta-analysis of 10 Trials Involving 77917 Individuals [@pmid29387889]. Subsequently a meta-analysis [@pmid31567003] reported that contrary to the earlier meta-analysis, Omega-3 lowers the risk of cardiovascular diseases with effect related to dose. The analysis using DerSimonian Laird and Hartung Knapp method is illustrated below.
+
+```{r metaanalysis-11-1, warning=F}
+library(tidyverse)
+library(metafor)
+
+#Omega 3 data
+Year=c(2010,2014,2010,2007,2010,2010,2013,2008,2012,1999)
+Trials=c("DOIT","AREDS-2","SU.FOL.OM3","JELIS","Alpha Omega","OMEGA","R&P","GISSI-HF","ORIGIN","GISSI-P")
+Treatment=c(29,213,216,262,332,534,733,783,1276,1552)
+Treatment.per=c(10.3,9.9,17.2,2.8,13.8,27.7,11.7,22.4,20.3,27.4)
+Control=c(35,208,211,324,331,541,745,831,1295,1550)
+Control.per=c(12.5,10.1,16.9,3.5,13.6,28.6, 11.9,23.9,20.7,27.3)
+
+#combine into data frame
+rct<-data.frame(Year,Trials,Treatment,Treatment.per,Control,Control.per) %>%
+  mutate(Treatment.number=round(Treatment*100/Treatment.per,0),
+         Control.number=round(Control*100/Control.per,0), group=ifelse(Year>2010,"wide","narrow")) %>%
+  rename(ai=Treatment,n1i=Treatment.number,ci=Control,
+         n2i=Control.number,study=Trials) 
+
+
+#peto's fixed effect method
+res <- rma.peto(ai=ai, n1i=n1i, ci=ci, n2i=n2i, data=rct)
+print(res, digits=2)
+result<-predict(res, transf=exp, digits=2)
+#forest plot
+metafor::forest(res, targs=list(study=rct$study), 
+main="RCT of Omega3 fatty acid for cardiovascular disease-Peto")
+```
+
+The funnel plot is used here to illustrate presence or absence publication bias. In this case the funnel plot reflects the same findings as the low $I^2$ value. There is one outlier. We will explore this further with the *GOSH* plot below.
+
+```{r metaanalysis-11-2, warning=F}
+# funnel plot  
+funnel(res, refline=0, 
+       level=c(90, 95, 99),         
+       shade=c("white", "gray", "darkgray")) 
+```
+
+Random effect (DerSimonian Laird) assumes an additional source of error between studies when calculating odds ratio.
+
+```{r metaanalysis-11-3, warning=F}
+#DL 
+datO3 <- escalc(measure = "OR",ai=ai, n1i=n1i, ci=ci, n2i=n2i,
+                data=rct) 
+res.DL<-rma(yi,vi, method = "DL",data=datO3) 
+
+metafor::forest(res.DL,
+    main="RCT of Omega3 fatty acid for cardiovascular disease-DL")
+```
+
+#### Hartung Knapp random effect
+
+DerSimonian Laird method may not be appropriate for metaanalysis with small number of studies . The recommendation is to use the Hartung Knapp random effect method. This analysis show that inspite of the small sample size the significant findings remain.
+
+```{r metaanalysis-11-4, warning=F}
+#Hartung-ignore error message 
+res.HK<-rma.uni(yi,vi=1/vi,method="FE",knha=TRUE,data=datO3)
+
+metafor::forest(res.HK,
+    main="RCT of Omega3 fatty acid for cardiovascular disease-HK")
+```
+
+Subgroup analysis is one way of exploring the data for group effect. Metaregression is illustrated later.
+
+```{r metaanalysis-11-5, warning=F, eval=F}
+#datO3$group<-rct3$group
+#plot subgroups
+res.group <- rma(yi, vi, mods = ~ group, data=datO3)
+res.wide<- rma(yi, vi, subset=(group=="wide"), data=datO3)
+res.wide
+res.narrow<- rma(yi, vi, subset=(group=="narrow"), data=datO3)
+res.narrow
+#https://stackoverflow.com/questions/39392706/using-the-r-forestplot-package-
+#is-there-a-way-to-assign-variable-colors-to-boxe
+
+#confidence interval
+rmeta_conf <- 
+  structure(list(
+    mean  = c(NA, NA, exp(-0.0676), exp(-0.0266),  NA, exp(-0.0352)), 
+    lower = c(NA, NA, exp(-0.1873), exp(-0.0715),  NA, exp(-0.0753)),
+    upper = c(NA, NA, exp(0.0520), exp(0.0183),  NA, exp(0.0049))),
+    .Names = c("mean", "lower", "upper"), 
+    row.names = c(NA, -6L), 
+    class = "data.frame")
+
+#table data
+tabletext<-cbind(c("","Trials","wide","narrow",NA,"Summary"),
+    c("Events","(Drugs)",sum(filter(datO3,group=="wide")$ai),
+      sum(filter(datO3,group=="narrow")$ai),NA,NA),
+    c("Events","(Control)",sum(filter(datO3,group=="wide")$ci),
+      sum(filter(datO3,group=="narrow")$ci),NA,NA),     
+    c("","OR","0.934","0.974",NA,"0.965")
+                 )
+#use forestplot as another library to perform forest plot
+library(forestplot)
+ forestplot(tabletext, 
+       rmeta_conf,new_page = TRUE,
+       is.summary=c(TRUE,TRUE,rep(FALSE,8),TRUE),
+       clip=c(0.1,2.5), 
+       xlog=TRUE, 
+       col=fpColors(box="royalblue",line="darkblue", summary="royalblue"))
+
+```
+
+Baujat plot is another method in addition to funnel plot explore heterogeneity
+
+```{r metaanalysis-11-6, warning=F}
+# adjust margins so the space is better used  
+par(mar=c(5,4,2,2)) # create Baujat plot to explore source of heterogeneity 
+baujat(res.DL, xlim=c(0,20), ylim=c(0,0.2))
+```
+
+GOSH plot explores study heterogeneity using output of fixed effect model for all possible subsets
+
+```{r metaanalysis-11-7, warning=F}
+## fit FE model to all possible subsets # uses output from DL analysis  
+sav <- gosh(res.DL)  
+### create GOSH plot 
+### red points for subsets that include and blue points 
+### for subsets that exclude study 16 (the ISIS-4 trial)  
+plot(sav, out=dim(rct)[1], breaks=100) 
+```
+
+#### Network metaanalysis
+
+Network metaanalysis provides an indirect method to compare different therapies. This method rank treatments using a probability measure called surface under the cumulative rank curve (SUCRA). This measure is the probability that a treatment is the best option among those tested. [@10.1001/jamanetworkopen.2024.11735]. One R library is the Bayesian NMA with the BUGSnet (Bayesian Inference Using Gibbs Sampling to Conduct an NMA) and JAGS (Just Another Gibbs Sampler) packages. The BUGSnet library is recommended for NMA because it provides the necessary output required by various societies including the International Society of Pharmacoeconomics and Outcomes–Academy of Managed Care Pharmacy–National Pharmaceutical Council. 
+
+### Metaregression
+
+Metaregression is used to explain heterogeneity in the data. This is first done for *tsens*
+
+```{r metaanalysis-11-8, warning=F}
+#separate metaregression for tsens and tfpr
+
+#tsens - setting single or multicentre for spot sign metaanalysis
+dat1<-subset(Dat, Dat$result_id==1 )
+(metass<-reitsma(dat1, formula = cbind(tsens,tfpr)~PubYear+Study.type+Setting+Quality.assessment)) 
+summary(metass)
+```
+
+Plot year against tsens from metaregression
+
+```{r metaanalysis-11-8-1, warning=F}
+#using output from spot sign
+
+library(ggplot2)
+library(lubridate)
+ssr<-as.data.frame(ss$residuals)
+#convert character to year
+ssr$Year<-as.Date(as.character(Dat$PubYear),"%Y")
+ssr$Quality<-Dat$Quality.assessment
+ggplot(ssr, aes(x=ssr$Year,y=ssr$tsens))+geom_point()+
+  scale_x_date()+geom_smooth(method="lm")+
+  ggtitle("Relationship between transformed sensitivity and Publication Year")+
+  labs(x="Year",y="transformed sensitivity")
+
+
+```
+
+Metaregression is performed for *tfpr*.
+
+```{r metaanalysis-11-9, warning=F}
+#tfpr - setting single or multicentre for spot sign metaanalysis
+
+dat1<-subset(Dat, Dat$result_id==1 ) 
+
+(metassfull<-reitsma(dat1, formula = cbind(tsens,tfpr)~         PubYear+clinical+Study.type+CTA6hrs+Setting+Quality.assessment)) 
+
+summary(metassfull)
+```
+
+#### Combining data from RCT and observational studies
+
+The issue regarding combining data from RCT and observational studies in the setting of an intervention is complex (AM J Epidemiol 2007;166:1203–1209 and N Engl J Med 2000; 342:1887-1892). Some investigators argued that inclusion of well conducted observational studies is appropriate. One way to resolve this issue is to perform multilevel random‐effects meta‐analysis with grouping of the type of study [@doi:10.1161/JAHA.123.032471].

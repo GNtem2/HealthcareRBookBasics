@@ -1,0 +1,653 @@
+## Medical Images
+
+### DICOM
+
+R can handle a variety of different data format. Medical images are stored as *DICOM* files for handling and converted to *nifti* files for analysis. DICOM files are essentially *jpeg* file with a header. The workhorse is the *oro.dicom*, *divest* and *dcmtk* . It does not handle jpeg compressed files such as the type used for CT scan.The function dcm2niix is better at handling other *dicom* formats. This can be performed via the *dcmtk* library.
+
+```{r Data-Wrangling-Images-1, warning=F, eval=F}
+library(oro.dicom)
+
+MRI<-readDICOM("../../../Downloads/MRI-PET/data/BrainTumorMRI/") #returns a list
+
+#header file
+#MRI$hdr
+
+#image file
+#MRI$img
+
+#convert dicom to nifti
+MRInii<-dicom2nifti(MRI)
+
+#view image
+neurobase::ortho2(MRInii)
+```
+
+```{r Data-Wrangling-Images-1-01, warning=F, eval=F}
+library(divest)
+
+path <- system.file("../../../Downloads/MRI-PET/data/BrainTumorMRI/", "raw", package="divest")
+
+images <-readDicom(path, interactive=FALSE, verbosity=-1)
+
+images2<-convertDicom(images)
+
+
+```
+
+### nifti format
+
+The *oro.nifti* library is used for handling nifti files. iesNifti is an S4 class object with multiple slots for data type. These slots can be accessed by typing the \@ after the handle of the file. The values in an image can be evaluated using *range* function. Alternately, use *cal_max* and *cal_min* to perform the same task. It appears that in the conversion from minc file to nifti file, a scaling factor has been applied and transformed the values.
+
+```{r Data-Wrangling-Images-1-1, warning=F}
+library(oro.nifti)
+mca<-readNIfTI("./Data-Use/mca_notpa.nii.gz", reorient = FALSE) 
+
+range(mca)
+```
+
+The slots also contain information on whether the data has been scaled. This can be checked by accessing the *scl_slope* and *scl_inter* slots. These data on slope and intercept provide a mean of returning an image to its correct value.
+
+```{r Data-Wrangling-Images-1-2, warning=F}
+mca@scl_slope
+```
+
+To find available slots
+
+```{r Data-Wrangling-Images-1-3, warning=F}
+#find available of slots
+slotNames(mca)
+
+```
+
+In this example below we will simulated an image of dimensions 5 by 5 by 5. see [simulation using mand library](PCA%20with%20MRI).
+
+```{r Data-Wrangling-Images-1-4, warning=F}
+library(oro.nifti)
+set.seed(1234)
+dims = rep(5, 3)
+SimArr = array(rnorm(5*5*5), dim = dims)
+SimIm = oro.nifti::nifti(SimArr)
+print(SimIm)
+```
+
+View the simulated image.
+
+```{r Data-Wrangling-Images-1-5, warning=F}
+neurobase::ortho2(SimIm)
+```
+
+This section provides a brief introduction to viewing nifti files. Data are stored as rows, columns and slices. To view sagital image then assign a number to the row data.
+
+```{r Data-Wrangling-Images-2}
+
+#plot mca #sagittal
+image(mca[50,,]) 
+```
+
+To see coronal image, assign a number to the column data.
+
+```{r Data-Wrangling-Images-2-1}
+#plot mca #coronal
+image(mca[,70,]) 
+```
+
+To see axial image, assign a number to the slice data.
+
+```{r Data-Wrangling-Images-2-2}
+#plot mca #axial in third column
+image(mca[,,35]) 
+```
+
+### Manipulating array of medical images
+
+#### Flip images right and left
+
+These arrays of medical images should be treated no differently from any other arrays. The imaging data are stored as arrays within the *.Data* slot in nifti.
+
+Data can be subset using the square bracket. The image is referred to x (right to left), y (front to back), z (superior to inferior).
+
+```{r Data-Wrangling-Images-3, warning=F}
+library(oro.nifti)
+#extract data as array using @ function
+img<-readNIfTI("./Data-Use/mca_notpa.nii.gz", reorient = FALSE) 
+k<-img@.Data
+
+#change x orientation to right to left 91*109*91
+k1<-k[91:1,,] 
+#access slice 35 to verify that the image orientation has been switched.
+image(k1[,,35])
+```
+
+With the image now flipped to the other side, we can create an image by returning the array into its data slot.
+
+```{r Data-Wrangling-Images-3-1, warning=F}
+img2<-img
+img2@.Data <- k1
+img2
+```
+
+#### Split one DWI combined image into B1000 and B0 images
+
+Arrays can be manipulated to split an image into 2 separate images. Below is a function to split B0 and B1000 images from diffusion series.The B0 image is the heavily T2 weighted image without diffusion gradient and the B1000 is the heavily T2 weighted image with diffusion gradient.
+
+```{r Data-Wrangling-Images-3-2, warning=F}
+
+#split dwi file into b0 and b1000
+#assume that b1000 is the second volume
+#dwi<-readNIfTI("....nii.gz",reorient = F)
+
+DWIsplit<-function(D) {
+  dwi<-readNIfTI(D,reorient = F)
+  b1000<-dwi #dim (b1000) [1] 384 384  32   2
+  k<-dwi@.Data
+  b0k<-k[,,,1] #dim(b1000k) [1] 384 384  32
+  b1000k<-k[,,,2] #dim(b1000k) [1] 384 384  32
+  writeNIfTI(b1000k,"b1000")
+  writeNIfTI(b0k,"b0")
+}
+```
+
+Some acquisition provide DWI images along the x, y and z gradient. In which case one would need to average the diffusion gradient, such that $DWI_av=(DWI_x+DWI_y+DWI_z)/3$
+
+#### Create ADC map
+
+The split B1000 and B0 images can be used to calculate the apparent diffusion coefficient (ADC). map. This calculation involves algebraic manipulation of Stejskal and Tanner equation $B1000=B0*exp^{(-bADC)}$
+
+```{r Data-Wrangling-Images-3-2-1, warning=F}
+
+ADCmap<-function(A) {
+  dwi<-readNIfTI(A,reorient = F)
+  b1000<-dwi #dim (b1000) [1] 384 384  32   2
+  k<-dwi@.Data
+  b1000k<-k[,,,2] #dim(b1000k) [1] 384 384  32 second image
+  b0k<-k[,,,1] #dim(b0k) [1] 384 384  32 first image
+  ADCk<-log(b1000k/b0k)/1000 # Stejskal & Tanner
+  eADCk<-b1000k/b0k #exponential ADC
+  writeNIfTI(ADCk,"ADC")
+  writeNIfTI(eADCk,"eADC")
+}
+```
+
+#### Create Magnetisation Transfer map
+
+Magnetisation transfer (MT) refers to transfer of spin from one population to another.
+
+```{r Data-Wrangling-Images-3-2-2, warning=F}
+
+MTmap<-function(M) {
+  MT<-readNIfTI(M,reorient = F)
+  Mt<-MT #dim (b1000) [1] 384 384  32   2
+  k<-MT@.Data
+  Mtk<-k[,,,2] #dim(Mtk) [1] 384 384  32
+  M0k<-k[,,,1] #dim(M0k) [1] 384 384  32
+  Mtk<-(M0k-Mtk)/M0k #magentisation transfer
+  writeNIfTI(Mtk,"MT")
+}
+
+
+```
+
+Measurement of volume requires information on the dimensions of voxel.
+
+```{r Data-Wrangling-Images-3-3, warning=F}
+#measure volume
+A="./Ext-Data/3000F_mca_blur.nii"
+
+VoxelDim<-function(A){
+  library(oro.nifti)
+  img<-readNIfTI(A,reorient = F)
+  VoxDim<-pixdim(img)
+Volume<-sum(img>.5)*VoxDim[2]*VoxDim[3]*VoxDim[4]/1000
+Volume
+}
+
+VoxelDim(A)
+```
+
+Find unsigned angle between 2 vectors k and k1
+
+```{r Data-Wrangling-Images-3-4, warning=F}
+
+Morpho::angle.calc(k,k1)
+
+```
+
+Determine centre of gravity of an object.
+
+```{r Data-Wrangling-Images-3-5, warning=F}
+#centre of gravity
+neurobase::cog(img)
+```
+
+### Combining arrays
+
+This is an illustration of combining array using *cbind*.
+
+```{r Data-Wrangling-Images-4}
+#stack arrays
+k2<-cbind(k,k1)
+dim(k2) ### [1] 902629      2
+
+```
+
+The *abind* function produces a different array output. Later we will repeat the same exercise using *list* function.
+
+```{r Data-Wrangling-Images-4-1}
+#combine multi-dimensional arrays 
+ab<-abind::abind(k,k1)
+dim(ab) ### [1]  91 109 182
+```
+
+This example uses 25 files. Rather than open one file at a time create a list from pattern matching.
+
+```{r Data-Wrangling-Images-4-2, warning=F}
+library(oro.nifti)
+library(abind)
+library(CHNOSZ) # for working with arrays
+library(RNiftyReg)
+
+#create a list using pattern matching
+mca.list<-list.files(path="./Ext-Data/",pattern = "*.nii", full.names = TRUE)
+
+#length of list
+length(mca.list)
+#read multiple files using lapply function
+
+#use lappy to read in the nifti files
+#note lapply returns a list
+mca.list.nii <- lapply(mca.list, readNIfTI)
+
+class(mca.list.nii)
+```
+
+This example illustrates how to view the first image in the list.
+
+```{r Data-Wrangling-Images-4-2-1, warning=F}
+#view each image in the list
+neurobase::ortho2(mca.list.nii[[1]])
+```
+
+In this example, the first 3 segmented images from the list are averaged and viewed.
+
+```{r Data-Wrangling-Images-4-2-2, warning=F}
+#view average image
+mca_ave3<-(mca.list.nii[[5]]+mca.list.nii[[6]]+mca.list.nii[[7]])/3
+neurobase::ortho2(mca_ave3)
+```
+
+The output below is the same as above but is performed on arrays. The *image_data* function from *oro.nifti* library extracts the image attribute from the slot .Data.
+
+```{r Data-Wrangling-Images-4-2-3, warning=F}
+#extract multiple arrays using lapply
+mca.list.array<-lapply(mca.list.nii, img_data)
+
+m3<-(mca.list.array[[5]]+mca.list.array[[6]]+mca.list.array[[7]])/3
+
+#compare this with the output from above
+neurobase::double_ortho(m3, mca_ave3)
+```
+
+Arrays can be extracted from list using *list2array* function.
+
+```{r Data-Wrangling-Images-4-2-4, warning=F}
+class(mca.list.array)
+
+#convert list to array
+#CHNOSZ function
+m.listarray<-CHNOSZ::list2array(mca.list.array)#91 109  91  25
+
+class(m.listarray)
+```
+
+### Math operation on multidimensional array
+
+Before illustrating more complex operations on ultidimensional array or tensor, let's consider the basics of multidimensional array. The rank of a tensor represents the dimension of an array. Rank 0 represents 1 dimension and so on.
+
+```{r Data-Wrangling-Images-4-3, warning=F}
+
+```
+
+Here we use *apply* function to average over every element of the multidimensional array. The first argument of *apply* is the array, the second argument is the margin or the component for analysis and the last argument is the function. If the idea is to analyse the row then the margin argument is *c(1)*, column then the margin argumen is *c(2)* and so on.
+
+```{r Data-Wrangling-Images-4-3-1, warning=F}
+ma<-apply(m.listarray,c(1,2,3), mean)
+neurobase::ortho2(ma)
+
+
+```
+
+Thresholding can be performed using *mask_img* function. This function can also be used to create a mask.
+
+```{r Data-Wrangling-Images-4-3-2, warning=F}
+
+ma_mask=neurobase::mask_img(ma, ma>0.1)
+
+neurobase::double_ortho(ma_mask, ma)
+
+```
+
+### Math operation on list
+
+In this example we us *lapply* to a function within a list. This is an example of a functional or a function which takes a function as an input and return a vector as an output. In this example, a functional operates on one element of the list at a time. This example of functional is the same as the function *VoxelDim* describes above.
+
+```{r Data-Wrangling-Images-4-4, warning=F}
+
+vox=unlist(lapply(mca.list.nii, 
+           function(A) sum(A>.5)*
+             #obtain voxel dimensions
+             oro.nifti::pixdim(A)[2]*
+             oro.nifti::pixdim(A)[3]*
+             oro.nifti::pixdim(A)[4]/1000
+           ))
+
+vox
+
+```
+
+### Vectorising nifti object
+
+One way of handling imaging data for analysis is to flatten the image, then create an empty array of the same size to return the image.
+
+```{r Data-Wrangling-Images-4-5, warning=F}
+#flatten 3D
+niivector = as.vector(img[,,]) #902629
+
+#Create empty array of same size to fill up
+niinew = array(0, dim=dim(img))
+
+#return to 3D
+niinew = array(niivector, dim=dim(img))
+
+#confirm
+neurobase::ortho2(niinew)
+```
+
+Another way of creating vector from the image is to use *c* function.
+
+```{r Data-Wrangling-Images-4-5-1, warning=F}
+#vector can also be created using c
+niivector2 = c(img[,,]) #902629
+
+```
+
+### tar file
+
+Image files can be large and are often stored as tar files. The *tar* (tgz file), *untar*, *zip* (gz file) and *unzip* function are from the *utils* library.
+
+```{r Data-Wrangling-Images-4-6, warning=F}
+colin_1mm<-untar("./Data-Use/colin_1mm.tgz")
+colinIm<-readNIfTI("colin_1mm") #1 x 1 x 1
+class(colinIm)
+neurobase::ortho2(colinIm)
+```
+
+The *readNIfTI* call can open gz file without the need to call *unzip* function.
+
+```{r Data-Wrangling-Images-4-6-1, warning=F}
+library(RNiftyReg)
+epi_t2<- readNIfTI(system.file("extdata", "epi_t2.nii.gz", package="RNiftyReg"))
+class(epi_t2)
+neurobase::ortho2(epi_t2)
+
+```
+
+### Image registration
+
+Image registration should be considered in terms of intrasubject and intersubject registration. For intrasubject registration of the same imaging modality, then a rigid body transformation is sufficient. The caveat is when performing registration between spin ecbo (FLAIR) and echoplanar imaging sequences (DWI) or between different echoplanar imaging sequences such as DWI and perfusion imaging sequences. There are many different libraries for performing registration such as niftyreg. When performing registration, it is important to consider the order i.e. source first and target second.
+
+```{r Data-Wrangling-Images-5, warning=F}
+library(RNiftyReg)
+
+#example from data
+source<-readNifti("./Data-Use/mca10_pca10_border10.nii.gz")
+pixdim(source)
+
+colin_1mm<-untar("./Data-Use/colin_1mm.tgz")
+target<-readNifti("colin_1mm")
+pixdim(target)
+target
+#register source to target 
+result <- niftyreg(source, target)
+#affine transformation
+result$forwardTransforms
+#image in target space
+result$image
+neurobase::ortho2(result$image)
+
+```
+
+Output from *RNiftyReg* are *niftiImage* objects. They can be converted to *oro.nifti* objects using *nii2oro* function.
+
+```{r Data-Wrangling-Images-5-1, warning=F}
+
+otarget<-nii2oro(target)
+oimage<-nii2oro(result$image)
+
+overlay(otarget, y=oimage,z = 90, plot.type = "single" )
+```
+
+### Rescaling
+
+Perform affine registration and resampling of image using the transformation file.
+
+```{r Data-Wrangling-Images-6, warning=F}
+#affine
+ica1000<-readNifti("./Ext-Data/1000M_ica.nii")
+ica1000
+
+colin_affine<-buildAffine(source=ica1000, target=target)
+#apply transformation from above
+#assume 1000M_ica.nii and source are in the same space
+colin_like<-applyTransform(colin_affine,ica1000)
+neurobase::ortho2(colin_like)
+
+```
+
+Resampling an image to different dimensions. This example is different from above in which rescaling is performed as part of registration to higher resolution image. Here the *rescale* function from *RNiftyReg* library is used to change the dimensions from 1x1x1 mm to 2x2x2 mm.
+
+```{r Data-Wrangling-Images-6-1, warning=F}
+
+ica1000.rescale<-RNiftyReg::rescale(ica1000,c(.5,.5,.5))
+
+ica1000
+
+#compare with rescale
+
+ica1000.rescale
+
+```
+
+### MNI template
+
+There are several different MRI templates. The well known one is the MNI 152 template [@pmid11545704]. This was developed from male right-handed medical students. The MNI 152 is also known as International Consortium for Brain Mapping (ICBM) 152.
+
+The Colin high resolution template was obtained by scanning the same individual 27 times [@pmid9530404]. This template was registered to the MNI 305 template and has been used as target template by some investigators.
+
+### Atlases
+
+A list of available atlases for human and animals is available at <https://loni.usc.edu/research/atlases.>
+
+#### AAL atlas
+
+The automated anatomical labeling (AAL) atlas of activation contains 45 volume of interest in each hemisphere [@pmid11771995]. The atlas is aligned to MNI 152 coordinates. The updated AAL has additional parcellation of orbitofrontal cortex. AAL3 update includes further parcellation of thalamus.
+
+```{r Data-Wrangling-Images-7, warning=F}
+library(rgl)
+library(misc3d)
+library(MNITemplate)
+#source("https://neuroconductor.org/neurocLite.R")
+#neuro_install('aal')
+library(aal)
+library(neurobase)
+library(magick)
+library(oro.nifti)
+
+img = aal_image()
+template = readMNI(res = "2mm")
+cut <- 4500
+dtemp <- dim(template)
+
+# All of the sections you can label
+labs = aal_get_labels()
+
+# highlight - in this case the Cingulate_Post_L
+cingulate = labs$index[grep("Cingulate_Post_R", labs$name)]
+
+#mask of object for rendering
+mask = remake_img(vec = img %in% cingulate, img = img)
+
+#contour for MNI template
+contour3d(template, x=1:dtemp[1], y=1:dtemp[2], z=1:dtemp[3], level = cut, alpha = 0.1, draw = TRUE)
+
+#contour for mask
+contour3d(mask, level = c(0.5), alpha = c(0.5), add = TRUE, color=c("red") )
+
+### add text
+text3d(x=dtemp[1]/2, y=dtemp[2]/2, z = dtemp[3]*0.98, text="Top")
+text3d(x=-0.98, y=dtemp[2]/2, z = dtemp[3]/2, text="Right")
+
+#create movie
+#movie file is saved to temporary folder
+#movie3d(spin3d(),duration=30)
+
+#add digital map of mca territory
+MCA<-readNIfTI("./Data-Use/MCA_average28_MAP_100.nii")
+
+#mask2 = remake_img(vec = img %in% source, img = img)
+contour3d(template, x=1:dtemp[1], y=1:dtemp[2], z=1:dtemp[3], level = cut, alpha = 0.1, draw = TRUE)
+
+#contour for mask
+contour3d(MCA, level = c(0.5), alpha = c(0.5), add = TRUE, color=c("Yellow"))
+#add frontal
+angular = labs$index[grep("Angular_R", labs$name)]
+#mask of object for rendering
+mask2 = remake_img(vec = img %in% angular, img = img)
+contour3d(mask2, level = c(0.5), alpha = c(0.5), add = TRUE, color=c("red"))
+#add cingulate
+contour3d(mask, level = c(0.5), alpha = c(0.5), add = TRUE, color=c("blue"))
+### add text
+text3d(x=dtemp[1]/2, y=dtemp[2]/2, z = dtemp[3]*0.98, text="Top")
+text3d(x=-0.98, y=dtemp[2]/2, z = dtemp[3]/2, text="Right")
+```
+
+#### Eve template
+
+The Eve template is from John Hopkins [@pmid19385016]. It is a single subject high resolution white matter atlas that has been morphed into MNI 152 coordinates. The atlas is parcellated into 176 regions based on ICBM-DTI-81 atlas.
+
+```{r Data-Wrangling-Images-8, warning=F}
+#source("https://neuroconductor.org/neurocLite.R")
+#neuro_install('EveTemplate', release = "stable", release_repo = "github")
+
+library(EveTemplate)
+
+eve_labels = readEveMap(type = "II")
+eve_labels
+neurobase::ortho2(eve_labels)
+```
+
+```{r Data-Wrangling-Images-8-1, warning=F}
+library(RColorBrewer)
+library(tidyverse)
+unique_labs = eve_labels %>% 
+  c %>% 
+  unique %>% 
+  sort 
+breaks = unique_labs
+rf <- colorRampPalette(rev(brewer.pal(11,'Spectral')))
+cols <- rf(length(unique_labs))
+
+neurobase::ortho2(eve_labels, col = cols, breaks = c(-1, breaks))
+```
+
+#### Sensorimotor tract atlas
+
+Template for corticofugal tracts from primary motor cortex, dorsal premotor cortex, ventral premotor cortex, supplementary motor area (SMA), pre-supplementary motor area (preSMA), and primary somatosensory cortex is available from [@pmid28334314]. Below is an illustration of the M1 tract obtained from LRNLAB.
+
+```{r Data-Wrangling-Images-9, warning=F}
+
+RightM1<-readNifti("./Ext-Data/Right-M1-S-MATT.nii")
+
+neurobase::ortho2(RightM1)
+
+#to down weight the voxel from 1 mm to 2 mm
+RightM1.rescale<-RNiftyReg::rescale(RightM1,c(.5,.5,.5))
+
+RightM1o<-nii2oro(RightM1)
+
+#dimensions of RightM1o (182 218 182) and eve_labels (181 217 181) are dissimilar
+#overlay(eve_labels, y=RightM1o, z=90,plot.type="single")
+```
+
+### PET scans
+
+The PET scans are available from Kaggle
+
+```{r Data-Wrangling-Images-10, warning=F}
+library(oro.dicom)
+
+
+
+PET<-readDICOM("../../../Downloads/MRI-PET/data/BrainTumorPET/")
+
+#convert dicom to nifti
+PETnii<-dicom2nifti(PET)
+
+#view image
+neurobase::ortho2(PETnii)
+
+
+```
+
+### CT scans
+
+The CT scans are available from Kaggle
+
+```{r Data-Wrangling-Images-11, warning=F}
+
+library(oro.dicom)
+
+
+CT<-readDICOM("../../../Downloads/archive_ct_aneurysm_tumor/files/cancer_dcm/")
+
+#convert dicom to nifti
+CTnii<-dicom2nifti(CT)
+
+#view image
+neurobase::ortho2(CTnii)
+
+
+```
+
+## Neurons and arteries
+
+The swc format is used for examining morphology of neurons [@doi10.1038/s41467-023-42931-x] or arteries [@DECROOCQ2023102912]. The file represent neurons or arteries as connected components. Example is provided from the *nat* library.
+
+### Neurons
+
+```{r Data-Wrangling-Images-12, warning=F}
+
+library(nat)
+n = Cell07PNs[[1]]
+# inspect its internal structure
+str(n)
+# summary of 3D points
+summary(xyzmatrix(n))
+# identify 3d location of endpoints
+xyzmatrix(n)[endpoints(n),]
+```
+
+Plotting a neuron
+
+```{r Data-Wrangling-Images-12-1, warning=F}
+plot(n)
+```
+
+### Arteries
+
+The *read.ngraph.swc* function provides a link to the *igraph* library.
+
+```{r Data-Wrangling-Images-12-2, warning=F}
+library(nat)
+a<-read.ngraph.swc("./Ext-Data/swc_files/BG0002.CNG.swc")
+plot(a)
+```

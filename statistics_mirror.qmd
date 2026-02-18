@@ -1,0 +1,944 @@
+# Statistics
+
+This section is not intended as a textbook on statistics. Rather it demonstrates regression approaches including [sample size estimation](Sample%20size%20estimation) and power calculation. [Metaanalysis](Metaanalysis) is described in another chapter.
+
+## Frequentist versus Bayesian methods
+
+This section focusses on frequentist approaches (parameter of the population is not a random variable). [Bayesian regression](Bayesian%20Analysis) methods are described in a separate chapter. Bayesian approaches assume that the parameter is randomly distributed. Frequentist approaches provide confidence interval and p-values whereas Bayesian methods provide credible interval and posterior distribution. When we are evaluating the null hypthesis, we are using frequentist method. Bayesian methods provide results in terms of probability.
+
+## Gaussian Distribution
+
+The Gausian (normal) distribution is often described to have a symmetric bell shape centred around the mean $\mu$. The standard deviation $\sigma$ describes the spread of the data. In this case 95% of the data is contained within 2 standard deviation of the mean. It's been proposed that as the sample size is larger than 30 the distribution approximate the normal distribution. Statistical tests describe below use the Gaussian distribution for example linear regression etc. The Student's t-distribution resemble the normal distribution but has heavier tails.
+
+## Binomial distribution
+
+The Binomial distribution describes a sequence of *n* events of binary (yes or no) type and the probability of their occurrence. The probability of an event occurring is *p* and not occurring is *1-p*. A variety of different methods for calculating the 95% confidence interval of the binomial distribution. The mean of the binomial distribution is given by p and the variance by $\frac{p×(1−p)}{n}$. The term z is given by 1−α2 quantile of normal distribution. A standard way of calculating the confidence interval is the Wald method $p±z× \frac{p×(1−p)}{n}$. There are many different methods for calculating the confidence interval for proportions.
+
+#### Freeman-Tukey
+
+The Freeman-Tukey double arcsine transformation tries to transform the proportion to a normal distribution. The exact or Clopper-Pearson method is suggested as the most conservative of the methods for calculating confidence interval for proportion. It is based on cumulative properties of the binomial distribution. Investigators such as Agresti proposed that approximate methods are better than exact method.
+
+#### Wilson Method
+
+The Wilson method has some similarities to the Wald method [@wilson1927]. It has an extra term $z*\frac{2}{n}$. It has narrowed confidence interval compared to Agresti and Coull method with favorable performance at low sample size [@McGrath01102024]. This approach is useful for handling when the occurrence of event is rare e.g. prevalence is near 0. It has been proposed that the sample size should account for margin of error and proportion [@McGrath01102024]. For example, if the margin of error is
+
+## Poisson Distribution
+
+The Poisson Distribution describes the probability of a number of events occurring over a fixed period such as radioactive decay. The mean and variance are the same.
+
+### Negative binomial distribution
+
+The mean is given by $\frac{r*(1-p)}{p}$ and the variance is $\frac{r*(1-p)}{p^2}$ The negative binomial distribution is used when the mean and variance are different.
+
+## Univariable analyses
+
+### Parametric tests
+
+#### t-test
+
+T-test is the workhorse for comparing if 2 dataset have the same distribution. Performing t-test in R requires data in one long column and another column containing the grouping variable. There are different forms of t-test depending on whether the two samples are paired or unpaired. In general, the analysis takes the form of $t=\frac{\mu_1 - \mu_2}{variance}$. It is recommended to check the distribution of the data by using histogram. For this exercise, we will use the simulated data from ECR trials. The grouping variable is the trial assignment.
+
+```{r Statistics-1}
+#comparison of early neurological recovery (ENI) by trial (T)
+
+dtTrial<-read.csv("./Data-Use/dtTrial_simulated.csv")
+
+#perform
+t.test(dtTrial$ENI~dtTrial$T)
+```
+
+#### ANOVA
+
+We repeat the analysis using ANOVA. The name ANOVA implies analysis of variance. As such, the ANOVA test compares the ratio of the $variance_{between}$ to $variance_{within}$ . Unlike the t-test, it cannot provide information on direction of change.
+
+```{r Statistics-1-1}
+aov(dtTrial$ENI~dtTrial$T)
+```
+
+Checking if normality exists by examining the histogram of the residuals.
+
+```{r Statistics-1-1-1}
+hist(aov(dtTrial$ENI~dtTrial$T)$residuals)
+
+```
+
+Checking if normality exists by examining the qqplot of the residuals.
+
+```{r Statistics-1-1-2}
+car::qqPlot(aov(dtTrial$ENI~dtTrial$T)$residuals)
+```
+
+Formally test for normality of residual. The p value should be \>0.05.
+
+```{r Statistics-1-1-3}
+
+shapiro.test(aov(dtTrial$ENI~dtTrial$T)$residuals)
+```
+
+For 3 or more groups analysis, the data should be in long format.
+
+### Non-parametric tests
+
+Chi-squared and Fisher-exact tests can be done by using the *table* function for setting up the count data into 2 x 2 contingency table or confusion matrix. The formula for the Chi-squared test takes on a familiar form $\chi^2=\frac{(observed-expected)^2}{expected}$. In this example we will use the data above.
+
+```{r Statistics-1-2}
+table(dtTrial$HT,dtTrial$T)
+
+chisq.test(dtTrial$HT,dtTrial$T)
+```
+
+The Wilcoxon rank sum test is performed with continuous data organised in the same way as the t-test. There are several different approaches to performing Wilcoxon rank sum test. The *coin* package allows handling of ties.
+
+```{r Statistics-2}
+library(coin)
+
+wilcox.test(ENI~T, data=dtTrial)
+```
+
+## Regression
+
+There are many different form of regression methods. A key principle is that the predictors are independent of each others. A matrix interpretation of regression is provided in [appendix](Appendix) That section contains an explanation why collinearity leads to unstable regression results. The methods described in this section are multivariable analyses. [Multivariate regression](Multivariate%20Analysis) is discussed in a separate section on longitudinal data analysis and [penalised regression](Penalised%20regression).
+
+### Linear (least square) regression
+
+Least square regression uses the geometric properties of Euclidean geometry to identify the line of best. The sum of squares $SSE$ is $\sum(observed-expected)^2$. The $R^2$ or coefficient of determination provides a measure of the proportion of variance explained by the model. It is a measure of the fit of the model. The $R^2$ is given by $1-\frac{SS_(res)}{SS_(total)}$. Low $R^2$ indicates a poorly fitted model and high $R^2$ tends to indicate excellent fitting. The assumption here is that the outcome variable is a continuous variable. Some would use the adjusted $R^2$ to penalise the number of predictors to measure model fit. The adjusted $R^2$ is given by $1-\frac{SS_(res)}{SS_(total)}*\frac{n-1}{n-p-1}$ where n is the number of observations and p is the number of predictors. large difference between $R^2$ and adjusted $R^2$ suggests that some \[redictors are not required. The predicted (cross validated) $R^2$ is the model fit on unseen data and is given by $1-\frac{PRESS}{SS_(total)}$. PRESS is the predicted error of sum of squares taken from the cross validated data.
+
+We illustrate the case with the world_stroke data from Global Burden of Disease 2016. The p-value here suggests a positive relationship.
+
+```{r Statistics-3}
+
+load("./Data-Use/world_stroke.Rda")
+
+Fit<-lm(MeanLifetimeRisk~LifeExpectancy, data=world_sfdf)
+
+summary(Fit)
+
+```
+
+Plotting the data suggests that another type of regression model should be used.
+
+```{r Statistics-3-1, warning=F}
+library(ggplot2)
+
+ggplot(world_sfdf, aes(x=LifeExpectancy,y=MeanLifetimeRisk))+
+  geom_smooth(method="lm", aes(Group=Income, 
+    linetype=Income))+geom_point()+xlab("Life Expectancy")
+```
+
+#### Weighted least squares
+
+Weighted least squares differentially weight the each covariate by their variance.
+
+We use the world stroke data above but remove data from high income countries as illustration.
+
+```{r Statistics-3-2, eval=FALSE}
+library (sf)
+load("./Data-Use/world_stroke.Rda")
+world_sfdf2<-world_sfdf %>% 
+  #remove geometry to convert to simple data frame
+  st_drop_geometry() %>%
+  #remove High income countries
+  filter (Income !="High")
+
+#Perform linear regression
+Fit2<-lm(MeanLifetimeRisk~LifeExpectancy, data=world_sfdf2)
+
+#define weights to use
+wt <- 1 / lm(abs(Fit2$residuals) ~ Fit2$fitted.values)$fitted.values^2
+
+#perform weighted least squares regression
+wls_model <- lm(MeanLifetimeRisk~LifeExpectancy, 
+                data = world_sfdf2, weights=wt)
+```
+
+#### Robust regression
+
+Least squares regression can be sensitive to outliers. Outliers can be seen when plotting the data. Robust regression should be considered when there is heterosedascity in the data where the variance is unstable. This cab be seen as a form of weighted regression. In this method the Huber loss function is applied
+
+### Logistic regression
+
+For outcome that are binary in nature such as yes or no, then the least square regression is not appropriate. There are no close form solution for this analysis and a numerical approach using maximum likelihood estimation is needed. Logistic regression falls under the generalised linear model. When examining the results of logistic regression one is often enchanted by the large odds ratio. It is important to look at the metrics of model calibration (discussed below). A clue to a poorly calibrated model is the observation that the width of the confidence interval for odds ratio is wide.
+
+```{r Statistics-4, warning=F}
+
+data("titanic", package = "mlr3data")
+dplyr::glimpse(titanic)
+#convert factor to binary
+A<-as.character(titanic$survived)
+titanic$survived2<-A
+titanic$survived2[titanic$survived2=="no"]<-0
+titanic$survived2[titanic$survived2=="yes"]<-1
+titanic$survived2<-as.numeric(titanic$survived2)
+
+Fit_titanic<-glm(survived2~sex+fare+embarked+age, data=titanic)
+summary(Fit_titanic)
+```
+
+#### Odds ratio
+
+The Odds ratio compares the odds between 2 group. Below, the Odds can be seen as the probability of an event occurring divided by the event not occurring.
+
+$Odds_{treatment}=\frac{p}{1-p}$
+
+$Odds_{control}=\frac{p}{1-p}$
+
+$Odds Ratio=\frac{Odds_{treatment}}{Odss_{control}}$
+
+The odds ratio 1.5 can be interpreted as 50% greater odds and 0.5 as 50% lesser odds of an outcome than the alternate outcome.
+
+#### Risk ratio
+
+The Risk refers to the probability of an event against all possible outcome. The risk and odds become similar when the event rate is very low. Risk ratio is appropriate when analysing prospective case control study.
+
+### Calibration
+
+A high $R^2$ suggests that the linear regression model is well calibrated. This metric is often not displayed but should be sought when interpreting the data. There are several ways to measure calibration for logistic regression such as pseudo $R^2$ and Brier score.
+
+Calibration of logistic regression model is performed using the Hosmer–Lemeshow goodness-of-ﬁt test and the Nagelkerke generalized $R^2$. A model is well calibrated when the Hosmer–Lemeshow goodness-of-ﬁt test shows no difference between observed and expected outcome or P value approaching 1. A high generalized $R^2$ value suggests a well-calibrated regression model. Brier score is a cost function that measures the mean square difference between the predicted probability and the observed binary outcome. A well-calibrated model has low Brier score and a high generalized R2 value. Running regression through the *rms* or *PredictABEL* library provide these results. The generalized $R^2$ can be obtained manually from base R by running an intercept only model and again with covariates. It is given by $1-\frac{L1}{L0}$.
+
+The *rms* library provides calculation of calibration of the model including Brier score.
+
+```{r statistics-4-1}
+
+data("BreastCancer",package = "mlbench")
+#remove id column and column with NA to feed into iml later
+BreastCancer2<-lapply(BreastCancer[,-c(1,7)], as.numeric)
+BreastCancer2<-as.data.frame(BreastCancer2)
+DCa<-glm(Class~., data=BreastCancer2)
+summary(DCa)
+
+#lrm on logistic regression analysis for Breast Cancer
+library(rms)
+DCa_rms<-lrm(Class~., data=BreastCancer2)
+DCa_rms
+```
+
+### Discrimination
+
+The areas under the receiver operating characteristic curve (AUC) is used to assess how well the models discriminate between those who have the disease and those who do not have the disease of interest.
+
+#### Area under the receiver operating characteristic curve (AUC)
+
+An AUC of 0.5 is classified as no better than by chance; 0.8 to 0.89 provides good (excellent) discrimination, and 0.9 to 1.0 provides outstanding discrimination. This rule of thumb about interpreting AUC when reading the literature is language the authors used to describe the AUC. This test of discrimination is not synonymous with calibration. It is possible to have a model with high discrimination but poor calibration [@pmid1738016]. The AUC is similar to Harrell's c-index but the interpretation of difference in AUC and c-index between models is not straightforward. A difference in 0.1 of AUC correspond to the number of subject rank correctly.
+
+#### C-index
+
+The c-index was originally described for survival analysis [@pmid7069920]. Harrell described the c-index (concordance index) as estimating the probability that, of two randomly chosen patients, the patient with the higher prognostic score will outlive the patient with the lower prognostic score. As such the c-index should be interpreted as the number of concordant pairs relative to the total number of comparable pairs. It has been proposed that the AUC and c-index are not appropriate for survival analysis as they do not account for the dynamic nature of the data[@LONGATO2020103496]. The integrated Graf score has been proposed to account for difference in the estimated event-free survival probabilities with the actual outcome [@pmid10474158].
+
+### Calibration
+
+#### Hosmer–Lemeshow goodness-of-ﬁt test
+
+Calibration of logistic regression model is performed using the Hosmer–Lemeshow goodness-of-ﬁt test and the Nagelkerke generalized R2. A model is well calibrated when the Hosmer–Lemeshow goodness-of-ﬁt test shows no difference between observed and expected outcome or P value approaching 1.
+
+#### Generalised $R^2$
+
+A high generalized $R^2$ value suggests a well-calibrated regression model. Running regression through the *rms* or *PredictABEL* libraries provide these results. The generalized $R^2$ can be obtained manually from base R by running an intercept only model and again with covariates. It is given by $1-\frac{L1}{L0}$.
+
+#### Measuring Improvement in Regression Models
+
+The net reclassification improvement (NRI) and integrated discrimination improvement (IDI) have been proposed as more sensitive metrics of improvement in model discrimination.The NRI can be considered as a percentage reclassiﬁcation for the risk categories and the IDI is the mean difference in predicted probabilities between 2 models (constructed from cases with disease and without disease). The NRI and IDI scores are expressed as fractions and can be converted to percentage by multiplying 100.The continuous NRI and IDI can be performed using *PredictABEL* [@pmid28579970][@pmid26796056].
+
+### Shapley value
+
+We can use ideas from game theory relating to fair distribution of proﬁt in coalition games; the coalition (co-operative) game in this case can be interpreted as contribution of the covariates to the model. The Shapley value regression method calculates the marginal contribution of each covariate as the average of all permutations of the coalition of the covariates containing the covariate of interest minus the coalition without the covariate of interest. The advantage of this approach is that it can handle multicollinearity (relatedness) among the covariates.
+
+The feature importance is used to assess the impact of the features on the model's decision
+
+```{r Statistics-5, warning=F}
+
+#this section takes the output from logistic regression above.
+library(iml)
+X = BreastCancer2[which(names(BreastCancer2) != "Class")]
+predictor = Predictor$new(DCa, data = X, y = BreastCancer2$Class)
+imp = FeatureImp$new(predictor, loss = "mae")
+plot(imp)
+```
+
+From the logistic regression above cell thickness and cromatin have the highest coefficient and lowest p value. This is the same as feature importance. By contrast the Shapley values show that cell shape and marg adhesion make the largest impact on the model when considering the contribution to the model after considering all the contribution by different coalitions.
+
+```{r Statistics-5-1}
+#explain with game theory
+shapley <- Shapley$new(predictor, x.interest = X[1, ])
+shapley$plot()
+
+```
+
+#### ICE plot
+
+The individual conditional expectation (ICE) curves plots the expectation of the predictive value for each observation at the unique value for the feature.
+
+```{r Statistics-5-2}
+
+#feature is the covariate of interest
+par(mfrow=c(1,2))
+eff_thick <- FeatureEffect$new(predictor, 
+                         feature = "Cl.thickness", 
+                         method = "ice",
+                         center.at = 0)
+
+plot(eff_thick)
+
+```
+
+### Interaction
+
+#### Interaction with interpretable machine learning
+
+Interactions is plotted here using lollipop bar. The *ggalt* library can be used to create this type of plot with *geom_lollipop*. The strength of interaction is measured using Friedman's H-statistics. The H-statistics ranges from 0 to 1 with 1 indicating the overall interaction strength. In the case with Breast Cancer data, the interaction strength is low.
+
+```{r Statistics-5-3}
+#plot interactions
+interact <- Interaction$new(predictor)
+
+plot(interact)
+```
+
+#### Interaction with logistic regression
+
+When describing interaction terms it is recommended that the results be expressed as β coefficients rather than as odds ratio. For example, the coefficient for age and sex can be interpreted but not the interaction term between age and sex.
+
+```{r Statistics-5-4}
+
+#titanic
+
+library(rms)
+
+Fit_titanic.interact<-lrm(survived2~age*sex+fare, data=titanic)
+
+Fit_titanic.interact
+
+```
+
+Plotting of interaction using *interactions* library. The divergent lines suggest interaction between the two terms and is in line with the interaction analysis in the regression model above. The *interact_plot* uses *ggplot2* syntax.
+
+```{r Statistics-5-4-1, warning=FALSE}
+
+#aSAH data
+
+library(interactions)
+
+Fit_titanic.interact<-glm(survived2~age*sex+fare, data=titanic)
+
+interact_plot(Fit_titanic.interact, pred=age, modx=sex)
+```
+
+#### Interaction with decision tree
+
+Decision tree is used here to illustrate interaction between age and sex. More on decision tree is available in the [machine learning chapter](Decision%20tree%20analysis).
+
+```{r Statistics-5-5}
+library(rpart)
+library(rpart.plot)
+
+#survived =0
+
+Tree_titanic<-rpart(survived2~age+sex+fare, data=titanic, 
+                    method = "class")
+
+rpart.plot(Tree_titanic)
+
+```
+
+## Simpson's paradox
+
+Simpson's paradox occurs when significant findings are found in smaller group analyses but these findings disappear when the groups are combined. Potential explanation include presence of [confounders](Confounder). The UC Berkeley gender bias is often cited as an example of Simpson's paradox.
+
+## Confounder
+
+A confounder is a covariate that serves as a cause of both exposure and outcome and as such confound the analysis. A mediator exist on the causal pathway from exposure to outcome. A common misconception is that the multiple regression adjust for imbalance in covariates in clinical trial. This issue was observed in the pivotal NINDS alteplase trial. The results of the trial has since been accepted with re-analysis of this trial using covariate adjustment [@pmid15345796].
+
+There are several methods for covariate adjustment in randomised trials: direct adjustment, standardisation and inverse-probability-of-treatment weighting.
+
+### Confounder weighted model
+
+The issue asked is whether one should choose to perform confounder analysis or propensity matching.
+
+### Propensity matching
+
+Propensity matching is an important technique to adjust for imbalance in covariates between 2 arms. There are concerns with mis-use of this technique such as difference in placebo arms from multiple sclerosis trials [@doi10.1001/jamaneurol.2020.0678]. It is proposed that this technique should be used only if all the confounders are measurable. This situation may not be satisfied if the data were accrued at different period, in different continent etc.
+
+### E-values
+
+The E-values [@pmid28693043] has been proposed a measure of unmeasured confounders in observational studies. $Evalue=RR+\sqrt(RR*(RR-1)$
+
+The E-value is a measure of the extent to which the confounder have on the treatment–outcome association, conditional on the measured covariates. A large E-value is desirable. The E-values is available in *EValue* library [@pmid29912013]. Using the above formula and observation on the risk ratio of 10.73 of smoking on lung cancer
+
+```{r Statistics-5-6}
+
+10.73+sqrt(10.73*(10.73-1))
+```
+
+The E-value is calculated for risk ratio with the *EValue* library.
+
+```{r Statistics-5-6-1}
+library(EValue)
+evalues.RR(est = 10.73, lo = 8.02, hi = 14.36)
+```
+
+Plotting the magnitude of the covariates needed to explain the point estimate.
+
+```{r Statistics-5-6-2}
+bias_plot(10.73, xmax = 40)
+```
+
+The E-value for OR can be calculated using the *evalues.OR* argument.
+
+```{r Statistics-5-6-3}
+#association between delay dysphagia screening and pneumonia
+#OR 1.14, 1.03 to 1.24 
+
+evalues.OR(1.14, 1.03, 1.24, rare = FALSE)
+```
+
+Plotting the magnitude of the covariates needed to explain the point estimate.
+
+```{r Statistics-5-6-4}
+bias_plot(1.14, xmax = 5)
+```
+
+The E-value for HR can be calculated using the *evalues.HR* argument.
+
+```{r Statistics-5-6-5}
+#HR of 1.8 (1.6 to 1.9, p<0.0001)
+evalues.HR(1.8, 1.6, 1.9, rare=F)
+```
+
+Plotting the magnitude of the covariates needed to explain the point estimate.
+
+```{r Statistics-5-5-6}
+bias_plot(1.80, xmax=8)
+```
+
+## Causal inference
+
+Causation and association are often misconstrued to be the same. However, the finding of correlation (association) does necessarily imply causation. Causal inference evaluates the response of an effect variable in the setting of change in the cause of the effect variable. There are issues with approach to analysis of causal inference. It can be performed using frequentist such as confounder weighted model or Bayesian methods such as [Baysian additive regression tree](Bayesian%20trees%20method). This is available under *bartCause* library.
+
+## Special types of regression
+
+### Ordinal regression
+
+Ordinal regression is appropriate when the outcome variable is in the form of ordered categorical values. For example, the Rankin scale of disability is bounded between the values of 0 and 6. This type of analysis uses the proportional odds model and the requirement for this model is stringent. When examining results of ordinal regression check that the authors provide this metric, the Brant test. The Brant test assesses the parallel regression assumption. The Brant test is available in the *Brant* library. Ordinal regression is performed using *polr* function in *MASS* library.
+
+### Survival analysis
+
+Survival analysis is useful when dealing with time to event data. The term censored data is used in time to event analysis and refers to the event of interest has occurred or if the patient drops out of the study or lost to follow-up or died. Time to event data can be left, interval and right censoring. Left censoring exists when events may have already occurred at the start of the study eg purchase of phones. Right censoring exists when events have not happened yet eg cancer trial. Interval censoring exists when an insurance has been purchased but the date of product purchase is not yet known.
+
+The Cox proportional hazard model assesses the hazard of outcome between two groups. The assumption of this model is that the hazard between each arm is proportional [@pmid32167523]. The proportional hazard model can be tested based on the weighted Schoenfeld residuals[@10.1093/biomet/81.3.515]. There are non-parametric models available when the assumption of the proportional hazard model does not hold.
+
+In the next chapter on machine learning, an illustration of [random survival forest with *rfrsc* library](Random%20survival%20forest%20with%20rfsrc)and *ranger* library are provided. In the section on \[clinical trial\]\[Interpreting clinical trials\] we illustrate how the results can be converted to numbers needed to treat. The median survival corresponding to survival probability of 0.50 can be determined here. Metrics for assessing survival model was described [above](#discrimination-and-calibration).
+
+```{r Statistics-6, warning=F}
+
+library(survival)
+library(survminer)
+#data from survival package on NCCTG lung cancer trial
+#https://stat.ethz.ch/R-manual/R-devel/library/survival/html/lung.html
+data(cancer, package="survival")
+
+#time in is available in days
+#status censored=1, dead=2
+#sex:Male=1 Female=2
+
+survfit(Surv(time, status) ~ 1, data = cancer)
+
+```
+
+```{r Statistics-6-1, warning=F}
+sfit<- coxph(Surv(time, status) ~ age+sex+ph.ecog+ph.karno+wt.loss, data = cancer)
+summary(sfit)
+```
+
+Test proportional hazard assumption using weighted residuals [@10.1093/biomet/81.3.515]. The finding below shows that inclusion of covariate ph.karno violate proportional hazard assumption.
+
+```{r Statistics-6-2, warning=F}
+cox.zph(sfit)
+```
+
+Plot fit of survival model
+
+```{r Statistics-6-3}
+ggcoxdiagnostics(sfit, type = "deviance", 
+ ox.scale = "linear.predictions")
+```
+
+Dropping ph.karno from the model.
+
+```{r Statistics-6-3-1}
+sfit2<- coxph(Surv(time, status) ~ age+sex+ph.ecog+wt.loss, data = cancer)
+cox.zph(sfit2)
+
+```
+
+The issue of competing risk can complicate the results of survival analysis. This issue can arise when patients may have died from another cause in the course of the study or trial. Competing risk can be analysed using cumulative incidence analysis from *cmprsk* library.
+
+```{r Statistics-6-3-2}
+sfit3<-survfit(Surv(time, status, type = "mstate") ~ ph.ecog, data = cancer)
+
+ggcompetingrisks(sfit3)
+
+```
+
+Forest plot of outcome from survival analysis
+
+```{r Statistics-6-4, warning=F}
+ggforest(sfit)
+```
+
+An alternative way to display the output from Cox regression is to use *forestmodel* library .
+
+```{r Statistics-6-5, warning=F}
+forestmodel::forest_model(sfit)
+```
+
+The $pseudoR^2$ for Cox regression model proposed by Royston can be evaluated
+
+```{r Statistics-6-6, warning=F}
+royston(sfit)
+
+```
+
+#### Frailty terms
+
+The frailty term is used to account for unobserved heterogeneity in survival models, possibly related to an individual susceptibility to an event. The frailty term is modelled using gamma or inverse Gaussian distribution. The *frailty* function is available in the *survival* library. The frailty term can be used to explore when there is deviation from the proportional hazard model.
+
+```{r Statisticas-6-7, warning=F}
+sfit_frailty<- coxph(Surv(time, status) ~ 
+                       age+frailty (inst, df=4), data = cancer)
+summary(sfit_frailty)
+```
+
+#### Restricted mean survival time
+
+The restricted mean survival time (RMST) is the area under the survival curve to a defined time point [@pmid24314264]. The *survRM2* library can be used to compare the restricted mean survival time.
+
+#### Immortal time bias
+
+Immortal time bias in survival analysis can occur when the time for starting the analysis differ between 2 groups. For example, the time of stroke recurrence in the control group is counted from stroke onset and the treatment is counted at the time of treatment. This issue becomes important if the recurrence is high immediately after stroke onset compared to a later time and hence the exposure is different for the 2 groups [@10.1001/jamaneurol.2024.2882].
+
+#### Flexible parametric models
+
+Flexible parametric survival models are useful for modelling data with multiple timescales. This situation can arise when there are multiple start dates or disease onset. Below we illustrate this with *rstpm2* library. These models use spline to model the log-cumulative hazard function.
+
+```{r Statistics-6-8, warning=FALSE}
+library(rstpm2)
+sFPM<- stpm2(Surv(time, status) ~ 
+                       ph.ecog, data = cancer)
+
+plot(sFPM, newdata=data.frame(ph.ecog=0), type="hazard")
+```
+
+Here flexible parametric model is illustrated with *flexsurv* library.
+
+```{r Statistics-6-9}
+library(flexsurv)
+spl <- flexsurvspline(Surv(time, status) ~ ph.ecog+age, anc=list(gamma1=~ph.ecog+age),data=cancer)
+plot(spl, lwd=3, ci=FALSE)
+```
+
+Multi-state modelling also falls under umbrella of flexible parametric model.
+
+### Quantile regression
+
+Least spare regression is appropriate when the data has homoscedascity or the error term remains constant. This can be seen if the data varies around the fitted line. Homoscedascity implies that the data is homogenous. Quantile regression is appropriate when the distribution of the data is non-normal and it is more appropriate to look at the conditional median of the dependent variable. There are several libraries for this task *quantreg* and Bayesian libraries. In the example below, the life time risk of stroke is regressed against life expectancy using lest square and quantile regression. This data below is used as an example for performing quantile regression but does not imply that quantile regression is appropriate for this data.
+
+```{r Statistics-7, warning=F}
+library(quantreg)
+library(ggplot2)
+
+load("./Data-Use/world_stroke.Rda")
+
+#quantile regression
+rqfit <- rq( MeanLifetimeRisk~ LifeExpectancy, data = world_sfdf)
+rqfit_sum<-summary(rqfit)
+
+#least square regression
+lsfit<-lm(MeanLifetimeRisk~LifeExpectancy,data=world_sfdf)
+lsfit_sum<-summary(lsfit) 
+
+#plot
+ggplot(world_sfdf,  aes(x=LifeExpectancy,y=MeanLifetimeRisk))+
+  #add fitted line for least square
+  geom_abline(intercept =lsfit_sum$coefficients[1], slope=lsfit_sum$coefficients[2],color="red")+
+  #add fitted line for quantile regression
+  geom_point()+xlab("Life Expectancy")+
+  geom_abline(intercept =rqfit_sum$coefficients[1], slope=rqfit_sum$coefficients[2],color="blue")
+
+#annotate least square and quantile at position x, y
+#annotate("text",x=60, y=27, label=paste0("least square =",                        round(lsfit_sum$coefficients[1],2) ,"+", round(lsfit_sum$coefficients[2],2),"x ","Life Expectancy"),color="red")+ annotate("text",x=75, y=12,label=paste0("quantile =",round(rqfit_sum$coefficients[1],2), " + ", round(rqfit_sum$coefficients[2],2)," x ","Life Expectancy"),color="blue")
+```
+
+### Non-negative regression
+
+In certain situations, it is necessary to constrain the analysis so that the regression coefficients are non-negative. For example, when regressing brain regions against infarct volume, there is no reason believe that a negative coefficient attributable to a brain region is possible[@pmid16504541] . Non-negative regression can be performed in R using *nnls*.
+
+### Poisson regression
+
+Poisson regression is used when dealing with number of event over time or distance such as number of new admissions or new cases of hepatitis or TIA over time. An assumption of the Poisson distribution is that the mean & lambda; and variance λ are the same.
+
+A special case of Poisson regression is the negative binomial regression. This latter method is used when the variance is greater than the mean pf the data or over-dispersed data. Negative binomial regression can be applied to number of 'failure' event over time. Here 'failure' has a lose definition and can be stroke recurrence after TIA or cirrhosis after hepatitis C infection.
+
+Zero-inflated data occurs when there is an abundance of zeroes in the data (true and excess zeroes).
+
+### Conditional logistic regression
+
+Conditional logistical regression model should be used when the aim is to compare pair of objects from the same patient. Examples include left and right arms or left and right carotid arteries or twin studies. This method is available from *clogit* in *survival*.
+
+### Exact logistic regression
+
+Exact logistic regression is performed to handle bias arising from small sample and rare event. It is performed using Markov Chain Monte Carlo method as opposed to maximum likelihood and is available in *elrm* library
+
+### Multinomial modelling
+
+Multinomial modelling is used when the outcome categorical variables are not ordered. This situation can occur when analysis involves choice outcome (choices of fruit: apple, orange or pear). In this case, the log odds of each of the categorical outcomes are analysed as a linear combination of the predictor variables. The *nnet* library have functions for performing this analysis.
+
+### Penalised regression
+
+Penalized regression is a method used to overcome collinearity in the columns of the predictor variables. Penalised regression involves introducing a bias factor into the correlation matrix to stabilise the errors in the estimate. There are several forms of penalisation such as L1, L2, elastic net and Firth.
+
+#### L1 penalisation
+
+This method of penalisation uses the L norm $||𝛽||$ of the coefficient or LASSO (least absolute shrinkage and selection operator). This is equivalent to an unconstrained minimization of the least-squares penalty. It performs continuous shrinkage and feature selection as it only shrinks some coefficient to zero. In the case of p>n, the feature selection can be overwhelmed after selection of n variables. It is available in *glmnet* library.[@10.1111/j.1467-9868.2005.00503.x]
+
+#### L2 penalisation
+
+The L2 norm $||𝛽||_2^2$ refers to the quadratic penalization of the parameter estimate. The ridge penalty is proportional to the size of the regression coefficients.  The resultant estimates are smaller than those obtained from regression model. L2 penalisation is also known as ridge penalisation. The ridge estimator behaves like a curved estimator and as the penalty is increased, all parameters are reduced while still remaining non-zero. By contrast, the LASSO estimator behave in a more linear fashion in which increasing the penalty will result in more and more of the parameters to be driven to zero. The ridge penalty requires scaling of the input. The ridge penalty is also used in neural network where it is termed weight decay.
+
+#### Elastic Net
+
+Elastic net combines L1 and L2 penalisation. The elastic net penalty is given by $(alpha)||𝛽||_2^2$+$)(1-alpha)||𝛽||$ . [@10.1111/j.1467-9868.2005.00503.x]. When alpha is 1 then the penalty is equivalent to ridge penalty $||𝛽||_2^2$. When alpha is 0 then the penalty is LASSO, $||𝛽||$.
+
+#### Firth penalisation
+
+Firth penalisation for logistic regression is useful in the case of small sample size, rare events or complete separation. A potential solution is to avoid using maximum likelihood and uses Monte Carlo Markov Chain to perform exact logistic regression. This approach is computationally expensive. Firth regression is an alternative and uses the square root of the Fisher information matrix as the penalty for the maximum likelihood estimate. The Firth penalty is given as $0.5log(det I||𝛽||)$. This is equivalent to the Bayesian's Jeffrey prior or the inverse of the amount of information the data contains. This penalty add 0.5 to the estimate. It reduces the bias in the odds ratio. This penalisation has application in survival analysis. It is available as *logistf* , *arm* libraries.
+
+## Sample size estimation
+
+Clinicians are often frustrated about sample size and power estimation for a study, grant or clinical trial. This aspect is scrutinised by ethics committee and in peer review process for journals. Luckily, R provides several packages for sample size amd power estimation: *pwr* library. Cohen has written reference textbook on this subject [@COHEN1977179].
+
+### Proportion
+
+#### Differences in Proportion between 2 groups
+
+```{r Statistics-8, warning=F}
+library(pwr)
+#ttest-d is effect size 
+#d = )mean group1 -mean group2)/variance
+pwr.t.test(n=300,d=0.2,sig.level=.05,alternative="greater") 
+```
+
+We provided an example below for generating power of clinical trial. Examples are taken from a paper on sample size estimation for phase II trials [@pmid16931782].
+
+```{r Statistics-9}
+library(pwr)
+#h is effect size. effect size of 0.5 is very large 
+#sample size
+pwr.2p.test(h=0.5,n=50,sig.level=0.05,alternative="two.sided")
+
+#medium effect size
+pwr.2p.test(h=0.1,n=50,sig.level=0.05,alternative="two.sided")
+```
+
+The output of the sample size calculation can be put into a table or plot.
+
+```{r Statistics-10}
+library(pwr)
+#pwr.2p.test(h=0.3,n=80,sig.level=0.05,alternative="two.sided")
+h <- seq(.1,.5,.1) #from 0.1 to 0.3 by 0.05
+nh <- length(h) #5
+p <- seq(.3,.9,.1)# power from 0.5 to 0.9 by 0.1
+np <- length(p) #9
+# create an empty array 9 x 5
+samplesize <- array(numeric(nh*np), dim=c(nh,np))
+for (i in 1:np){
+  for (j in 1:nh){
+    result <- pwr.2p.test(n = NULL, h = h[j],
+    #result <- pwr.r.test(n = NULL, h = h[j],
+    sig.level = .05, power = p[i],
+    alternative = "two.sided")
+    samplesize[j,i] <- ceiling(result$n)
+  }
+}
+samplesize
+#graph
+xrange <- range(h)
+yrange <- round(range(samplesize))
+colors <- rainbow(length(p))
+plot(xrange, yrange, type="n",
+  xlab="Effect size (h)",
+  ylab="Sample Size (n)" )
+# add power curves
+for (i in 1:np){
+  lines(h, samplesize[,i], type="l", lwd=2, col=colors[i])
+}
+# add annotation (grid lines, title, legend) 
+abline(v=0, h=seq(0,yrange[2],50), lty=2, col="grey89")
+abline(h=0, v=seq(xrange[1],xrange[2],.02), lty=2,
+   col="grey89")
+title("Sample Size Estimation\n Difference in Proportion")
+legend("topright", title="Power", as.character(p),
+   fill=colors)
+```
+
+### Non-inferiority
+
+Non-inferiority trials may offer information in a way that a traditional superiority design do not. The design may be interested in other aspect of the treatment such as cost and lower toxicity [@pmid26080342]. Examples of non-inferiority trial designs include antibiotics versus surgery for appendicitis [@pmid26080338]. There are concerns with reporting of noninferiority trial. Justification for the margin provided in 27.6% [@pmid25781447]. The following describes a trial design where it's expected that drug will result in a certain outcome *p1* and the control arm *p2* and the ratio of subject in treatment to control arm is *k*. The difference in outcome is *delta*. The margin is defined as non-inferior if \<0.
+
+```{r Statistics-11}
+library(TrialSize)
+TwoSampleProportion.NIS(alpha=.05, 
+                        beta=.8,
+                        p1=.6,
+                        p2=.7,
+                        k=1,
+                        delta = .1,       
+                        margin=-.2
+                        )
+```
+
+### Logistic regression
+
+```{r Statistics-12}
+library(powerMediation)
+library(ggplot2)
+
+#continuous predictor
+#p1=event rate
+#exp(0.405) =1.5
+
+powerLogisticCon(n=200, p1=0.265, OR=exp(0.014), alpha=0.05)
+
+
+# creating a data frame using data from 
+a=seq(0,05.4,0.05)
+df_power<-data.frame(`ASPECTS`= a,
+"Power"=powerLogisticCon(n=100, p1=a, OR=exp(.695), alpha=0.05)
+)
+ggplot(data=df_power, aes(x=ASPECTS, y=Power))+geom_point()
+
+
+
+```
+
+An alternative library to perform sample size for logistic regression is *WebPower* library.
+
+```{r Statistics-12-1}
+library(WebPower) 
+
+wp.logistic(p0=0.007, #Prob (Y=1|X=0) 
+            p1=0.012, #Prob (Y=1|X=1)
+            alpha=0.05, 
+            power=0.80, 
+            alternative="two.sided", 
+            family="normal")
+```
+
+### Survival studies
+
+Sample size for survival studies can be performed using *powerSurvEpi* or *gsDesign*.
+
+```{r Statistics-13}
+library(powerSurvEpi)
+
+#sample size
+ssizeEpi.default(power = 0.80, 
+                 theta = 2, 
+                 p = 0.408 , 
+                 psi = 0.15,
+                 rho2 = 0.344^2, 
+                 alpha = 0.05)
+#power
+powerEpi.default(n = 2691, 
+                 theta = 2, 
+                 p = 0.408, 
+                 psi = 0.250,
+                 rho2 = 0.344^2, 
+                 alpha = 0.05)
+
+#Amarenco NEJM 2020 #equal sample size k=1
+ssizeCT.default(power = 0.8, k = .8, pE = 0.085, 
+                pC = 0.109, 
+                RR = 0.78, alpha = 0.05)
+```
+
+### Multiple regression
+
+The power for general linear model can be calculated using the *pwr.f2.test* function.
+
+```{r Statistics-14}
+library(pwr)
+#u=degrees of freedom for numerator
+#v=degrees of freedomfor denominator
+#f2=effect size
+
+```
+
+## Randomised clinical trials
+
+A common misconception is that the multiple regression adjust for covariate imbalance in clinical trial. This issue was observed in the pivotal NINDS alteplase trial. The results of the trial has since been accepted with re-analysis of this trial using covariate adjustment[@pmid15345796]. There are several methods for covariate adjustment in radomised trials: direct adjustment, standardisation and inverse-probability-of-treatment weighting.
+
+### Covariate adjustment in trials
+
+Specifically, covariate adjustment refers to adjustment of covariates available at the time of randomisation, i.e. prespecified variables and not variables after randomisation such as post-stroke pneumonia. The advantage of covariate adjustment is that it results in narrower confidence interval as well as increase the power of the trial up to 7% [@10.1186/1745-6215-15-139]. The increased power is highest when prognostic variables are used but can decrease power when non-prognostic variables are used [@10.1186/1745-6215-15-139].
+
+### Subgroup analysis
+
+Subgroup analysis can be misleading especially if not specified prior to trial analysis [@doi:10.1056/NEJMsr077003]. Furthermore, increasing the number of subgroup analysis will lead to increasing the chance of false positive result or multiplicity. It is important to differentiate between pres-pecified and post-hoc analyses as post-hoc analyses may be biased by examination of the data.
+
+### p value for interaction
+
+The p value for interaction describe the influence by a baseline variable treatment effect on outcome in clinical trial [@doi:10.1056/NEJMsr077003]. In a hypothetical trial, a significant p value for interaction between males and females for treatment effect on primary outcome indicates heterogenity of treatment effect.
+
+```{r Statistics-14-1}
+library(Publish)
+library(survival)
+```
+
+### Interpreting risk reduction in clinical trials
+
+A key issue in interpreting of clinical trials occurs when the relative risk reduction or relative hazard risk are provided. This issue affect the clinical interpretation of the trial finding and its application in practice. An example is the result of the ACAS asymptomatic carotid artery trial is often quoted as showing 50% risk reduction. In fact, there was 2% annual risk of ipsilateral stroke in the medical and 1% risk in the surgical arm. The absolute risk reduction or ARR was 1% per year. However, the 50% relative risk reduction is often quoted to explain to patients.
+
+### NNT from ARR
+
+In this case, the number needed to treat (NNT) is given by $\frac{1}{ARR}$ or $\frac{1}{0.01}=100$ to achieve the trial outcome or 100 patients are needed to be treated to reduce the stroke risk to 1%. The recommendation is that the 95% confidence interval for NNT should be provided.
+
+### NNT from odds ratio
+
+Calculation of NNT for odds ratio requires knowledge of the outcome of the placebo group. The NNT is given by $\frac{1}{ACR-\frac{OR*ACR}{1-(ACR+OR*ACR)}}$. The ACR represents the assumed control risk. The NNT can be calculated from *nnt* function in *meta* library.
+
+```{r Statistics-14-2}
+
+library(meta)
+#p.c = baseline risk
+nnt(0.73, p.c = 0.3, sm = "OR")
+
+```
+
+### NNT from risk ratio
+
+```{r Statistics-14-3}
+
+#data from EXTEND-IV trial in NEJM 2019
+#outcome 35.4% in tpa and 29.5% in control
+nnt(1.44, p.c = 0.295, sm = "RR")
+
+```
+
+### NNT from hazard ratio
+
+Calculation of NNT for hazard ratio requires knowledge of the outcome of the placebo group and the hazard ratio or *HR*. The formula using the binomial theorem is $p=1-q$ where q is given by the ratio of outcome and numbers recruited in the placebo group. The formula is taken from [@pmid32404155] . The NNT is given $\frac{1}{[p^{HR}-p}$ . We illustrated this using data from metaanalysis on aspirin use in stroke in Lancet 2016. There were 45 events among 16053 patients in the control group. The HR was 0.44. The NNT from this formula $\frac{1}{.9971968^.44-.9971968}$ was 637.
+
+### NNT from metaananlysis
+
+There are concerns with using NNT from the results of metaanalysis as the findings are amalgations of trials with different settings [@pmid12614141] [@pmid10356018]. The caution applies when baseline risks or absolute risk differences vary across trials.
+
+## Diagnostic test
+
+### Sensitivity, specificity
+
+The sensitivity of a diagnostic test is the true positive rate and the specificity is the true negative rate. Example of 2 x 2 table is provided here. As an exercise, consider a paper about a diagnostic test for peripheral vertigo reporting 100% sensitivity and 94.4% specificity. There are 114 patients, 72 patients without stroke have vertigo and positive test findings. Among patients with stroke 7 of 42 have positive test findings. The sensitivity is $TP=\frac{TP}{TP+FN}$ and the specificity is the $TN=\frac{TN}{TN+FP}$.
+
+```{r Statistics-14-3-1}
+#              Peripheral Vertigo
+#            Disease Positive     Disease Negative
+#$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+# HIT Test#                 #                      $
+# Positive# True Positive   # False Positive       $  
+#         #     72          #       7              $
+#$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+# HIT Test#                 #                      $
+# Negative# False Negative  # True Negative        $
+#         #     0           #       35             $ 
+#$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+
+# Peripheral Vertigo
+#Sensitiviy=TP/(TP+FN)=100%
+#Specificity=TN/(TN+FP)=83%
+```
+
+### AUC for diagnostic test
+
+The area under the receiver operating characteristics (ROC) curve or AUC is a measure of the discrimination of the test. It is recommended that ROC curve is used when there are multiple thresholds. It should not be used when the test has only one threshold. Some investigators suggest caution regarding the validity of using receiver operating curve with single threshold diagnostic tests [@pmid33250548]. An AUC of 0.5 is classified as no better than by chance; 0.6–0.69 provides poor discrimination; 0.7–0.79 provides acceptable (fair) discrimination, 0.8 to 0.89 provides good (excellent) discrimination, and 0.9 to 1.0 provides outstanding discrimination.
+
+### Likelihood ratio
+
+Positive likelihood ratio (PLR) is the ratio of sensitivity to false positive rate (FPR); the negative (NLR) likelihood ratio is the ratio of 1-sensitivity to specificity. A PLR indicates the likelihood that a positive spot sign (test) would be expected in a patient with ICH (target disorder) compared with the likelihood that the same result would be expected in a patient without ICH. Using the recommendation by Jaeschke et al, a high PLR (\>5) and low NLR (\<0.2) indicate that the test results would make moderate changes in the likelihood of hematoma growth from baseline risk. PLRs of \>10 and NLRs of \<0.1 would confer very large changes from baseline risk .
+
+#### Fagan's normogram
+
+Fagan’s normogram can be conceptualised as a sliding ruler to match the disease prevalence and likelihood ratios to evaluate the impact on the post-test probability [@pmid1143310]. At the current disease prevalence of 23.4% and PLR 4.65, the post-test probability remains low at 0.60.
+
+```{r Statistics-14-3-2}
+library(tidyverse)
+source("https://raw.githubusercontent.com/achekroud/nomogrammer/master/nomogrammer.r")
+p<-nomogrammer(Prevalence = .234, Plr = 4.85, Nlr = 0.49)
+p+ggtitle("Fagan's normogram for Spot Sign and ICH growth")
+
+#to save the file
+#ggsave(p,file="Fagan_SpotSign.png",width=5.99,height=3.99,units="in")
+
+```
+
+#### Likelihood ratio graph
+
+Likelihood ratio graph is a tool for comparing diagnostic tests [@pmid10700737]. We wrote a function below to create likelihood ratio graph[@doi:10.1161/SVIN.123.001145].
+
+```{r Statistics-14-3-3}
+#plot likelihood ratio graph
+
+LR_graph<-function (Read,sheet,Sensitivity, Specificity){
+  
+  Read1<-readxl::read_xlsx(Read, sheet = sheet)
+  
+  #binary data
+  #A=True pos %B=False positive   %C=False negative   %D=True negative
+  
+  A=Read1$TP
+  B=Read1$FP
+  C=Read1$FN
+  D=Read1$TN
+  
+  TPR=A/(A+C)
+  FPR=1-(D/(D+B))
+  
+  TPR_DiagnosticTest=Sensitivity
+  FPR_DiagnosticTest=1-Specificity
+  
+  # set plot
+  
+  X=seq(0,1,by=.1)
+  Y=seq(0,1,by=.1)
+
+  plot(X,Y,main="Likelihood Ratio graph", xlab="1-Specificity",ylab="Sensitivity",cex=.25)
+  
+  #pch describe the shape. The value 1 corresponds o
+  points(FPR_DiagnosticTest,TPR_DiagnosticTest,pch=8,col="blue",cex=2)
+  
+  #pch describe the shape. The value 8 corresponds *
+  points(FPR,TPR,pch=1,col="red",cex=2) #add point
+  #abline(coef = c(0,1)) #add diagonal line
+  df1<-data.frame(c1=c(0,TPR_DiagnosticTest),c2=c(0,FPR_DiagnosticTest))
+  reg1<-lm(c1~c2,data=df1)
+  df2<-data.frame(c1=c(TPR_DiagnosticTest,1),c2=c(FPR_DiagnosticTest,1))
+  reg2<-lm(c1~c2,data=df2)
+  abline(reg1)
+  abline(reg2)
+  text(x=FPR_DiagnosticTest,y=TPR_DiagnosticTest+.3,label="Superior",cex=.7)
+  text(x=FPR_DiagnosticTest+.2,y=TPR_DiagnosticTest+.2,label="Absence",cex=.7)
+  text(x=.0125,y=TPR_DiagnosticTest-.1,label="Presence",cex=.7)
+  text(x=FPR_DiagnosticTest+.1,y=TPR_DiagnosticTest,label="Inferior",cex=.7)
+  text(x=.7,y=.2,label="Reference = Content Expert",cex=.7)
+  text(x=.7,y=.15, label="Diagnostic Test software", cex=.7)
+
+}
+```
+
+Running the function from above
+
+```{r Statistics-14-3-3-1}
+#Sensitivity=0.623
+#Specificity=1-.927
+
+LR_graph("./Data-Use/Diagnostic_test_summary.xlsx",1,.623,.927)
+
+```

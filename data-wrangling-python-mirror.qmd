@@ -1,0 +1,142 @@
+## Python
+
+Python can be run directly from R markdown file. It requires that python be specified instead of R. The use of python here requires that Miniconda or Anaconda be installed. Installation of [Miniconda](Minconda%20environment) via *reticulate* package will be shown below.
+
+```{python Data-Wrangling-Python-1, warning=F}
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+#dataset containing locations of ms clinics in Victoria
+dataset = pd.read_csv('./Data-Use/msclinic.csv') #Read data from CSV datafile
+dat=pd.DataFrame(dataset)
+#print 10 rows
+print(dat.head(10))
+exit
+```
+
+Passing Python object to R and *py\$* in front of Python object in R.
+
+```{r Data-Wrangling-Python-1-1, warning=F, eval=F}
+
+head(py$dat)
+
+```
+
+Let's open the the Hart dataset in R and pass it to Python.
+
+```{r Data-Wrangling-Python-1-1-1, warning=F}
+
+ECG<-read.csv("./Ext-Data/data.csv")
+
+#ECG is a dataframe object
+
+plot(as.ts(ECG)) # from base R
+
+```
+
+To pass a R object to python then add *r.* in front of object.
+
+```{python Data-Wrangling-Python-1-2, warning=F}
+
+#The ECG data is now passed as r.ECG
+print(r.ECG)
+```
+
+The data can now be plotted using *matplotlib* library from Python.
+
+```{python Data-Wrangling-Python-1-3, warning=F, eval=F}
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+import math
+
+#Matplotlib
+plt.title("Heart Rate Signal") #The title of our plot
+
+#ECG is data frame and hart is the column
+plt.plot(r.ECG.hart) #Draw the plot object
+
+#Display the plot
+plt.show() 
+exit
+```
+
+### Reticulate
+
+Information on the use of Python in R is available at <https://rstudio.github.io/reticulate/.> The package *reticulate* can import Python function to work directly in R. Note that the chunk code heading here is r.
+
+```{r Data-Wrangling-Python-2, warning=F}
+library(reticulate)
+os <- import("os") #os is operating system package
+os$listdir(".")
+```
+
+Here we provide another example on how to use Python in R. Note the change in the way we extract the *stats* module from *scipy* Python package.
+
+```{r Data-Wrangling-Python-2-1, warning=F}
+data("mtcars") #mtcars data in R
+
+library(reticulate)
+np<-import("numpy")
+pd<-import("pandas")
+
+#equivalent in Python is from scipy import stats
+sc<-import("scipy")
+sc$stats$linregress(mtcars$mpg,mtcars$cyl)
+
+```
+
+### Minconda
+
+Miniconda and Anaconda can be installed directly from its website. Here we will illustrate installation of Miniconda from Rstudio. The *install_miniconda* function from *reticulate* library download Miniconda from the web.
+
+```{r Data-Wrangling-Python-3, warning=F}
+#library(reticulate)
+
+#this function is turned off as it only needs to be done once
+#install_miniconda(path = miniconda_path(), update = TRUE, force = FALSE)
+
+```
+
+To find the libraries install in Miniconda
+
+```{r Data-Wrangling-Python-3-1, eval=FALSE}
+
+conda_list ()
+
+```
+
+### Python environment
+
+Unless specified, the default environment is r-reticulate. Setting the Python environment is important to avoid package incompatibility. To set the environment
+
+```{r Data-Wrangling-Python-3-2, warning=F}
+
+library(reticulate)
+
+#create virtual environment SignalProcessing
+#virtualenv_create("SignalProcessing")
+
+#activate virtual environment
+#source SignalProcessing/bin/activate
+
+#check version of python
+#reticulate::py_config()
+```
+
+Some Python libraries such as *pycox* can be installed in R using install_py... this way.
+
+```{r Data-Wrangling-Python-3-3, warning=F}
+
+library(reticulate)
+#library(survivalmodels)
+#install pycox for survivalmodels
+#install_pycox(pip = TRUE, install_torch = TRUE)
+#install_keras(pip = TRUE, install_tensorflow = TRUE)
+
+#install other Python packages
+#this is similar to pip install torch
+#install_torch(method = "auto", conda = "auto", pip = TRUE)
+
+```

@@ -1,0 +1,1091 @@
+# Data Wrangling
+
+This section deals with the nitty gritty of data analysis. There's no nice plots like the previous chapter. In fact, this data wrangling is the major aspect of data science.
+
+## Data
+
+This section on atomic vector, arrays, matrix and list is often considered boring and ignored.
+
+### Vector, Arrays, Matrix
+
+#### Vector and list
+
+All elements of an atomic vector and arrays are the same. A vector is an array with one dimension . List can contain different types of data. A complex example of a structured list is the *json* format shown below. In base R, *c* is a function for creating a vector or list. The function *list* can also be used to create list. It is best to avoid using *c* when assigning a name to a dataframe or vector [@Wickham2019].
+
+```{r Data-Wrangling-1}
+a<-c(1,2,3)
+is.vector(a)
+class(a) #numeric vector
+b<-c("apple","orange","banana")
+is.vector(b) #character vector
+class(b)
+d<-c(1,2,"banana")
+is.list(d) #character vector
+class(d) #FALSE
+e<-list(a,b,c(TRUE,FALSE,FALSE))
+is.list(e) #TRUE
+```
+
+#### Matrix and Arrays
+
+In R, an array is a vector organised with attributes such as dimensions. It is of a single data type. It contains a description of the number of dimension. Array can also be accessed by its indexing.
+
+Later in this chapter, we will illustrate the importance of arrays for manipulating MRI scans. A volumetric mri scan, there are 3 dimenions *\[,,\]*. The first column is the sagittal sequence, second column is the coronal sequence and the third column is the axial sequence. In the example below, this knowledge of arrays can be used to reverse the ordering of information on MRI scan (flip on it axis between left and right).
+
+```{r Data-Wrangling-1-1}
+#vector
+vector1<-c(1,2,3)
+vector2<-c(4,5,6,7,8,9)
+
+# 2 dimensions
+array1<-array(c(vector1,vector2),dim = c(3,3,2))
+array1
+
+# 3 dimensions
+array2<-array(c(vector1,vector2),dim = c(2,2,3))
+array2
+
+#check if array or matrix
+is.matrix(array1)
+is.array(array1)
+```
+
+Arrays can be accessed by indexing its structure.
+
+```{r Data-Wrangling-1-2}
+array1[,,1]
+```
+
+The second array of array1
+
+```{r Data-Wrangling-1-2-1}
+array1[,,2]
+```
+
+First row of array1
+
+```{r Data-Wrangling-1-2-2}
+array1[1,,]
+```
+
+First column of array1
+
+```{r Data-Wrangling-1-2-3}
+array1[,1,]
+```
+
+A matrix is a rectangular array of a single data type arranged in rows and columns or a 2 dimensional array. Data type can be number or character. Matrix can be considered a linear combination of vector into a linear map. In R, the function *is.matrix* returns true only if there is a dimension argument in the data. This definition also means that a dat frame is not a matrix.
+
+```{r Data-Wrangling-1-3}
+
+M1<-matrix(c(1,2,3, 4,5,6),nrow=2, ncol=3, byrow = T,
+           dimnames = list(c("row1", "row2"),
+                        c("Col1", "Col2", "Col3")))
+M1
+```
+
+A tensor is multidimensional array. Using the analogy before about a matrix being a linear map, a tensor can be viewed as a multilinear map. More on tensor later.
+
+#### array operations
+
+Array operations are performed element wise.
+
+```{r Data-Wrangling-1-4}
+arrayA<-array(c(1,2,3),dim=c(1,3)) #1 row 3 columns
+arrayA
+
+arrayB<-array(c(4,5,6),dim=c(1,3))
+arrayB
+
+#addition
+arrayC=arrayA+arrayB
+arrayC
+
+```
+
+Now we illustrate multiplication of arrays
+
+```{r Data-Wrangling-1-4-1}
+arrayD=arrayA*arrayB
+arrayD
+```
+
+Division of arrays
+
+```{r Data-Wrangling-1-4-2}
+arrayE<-arrayA/arrayB
+arrayE
+```
+
+### Operators
+
+##### Relation operators
+
+We test if variable A is same as B by using == operator while we test if A is not equal to B by != operator. A is greater than B by \> operator and A is lesser than B by \< operator.
+
+#### Logical operators
+
+The *\|* operator signifies elementwise *or* relationship and *\|\|* signifies *or* relationship. The *&* operator signifies elementwise *and* relationship and && signifies *and* relationship.
+
+#### %in%
+
+The *%in%* operator helps to evaluate if an element belong to a vector. The package *Hmisc* contains an operator *%nin%* which is the opposite of *%in%*.
+
+#### %\>%
+
+The *%\>%* operator or pipe function, from *magrittr* package, is used to pass information to the next function.
+
+```{r Data-Wrangling-1-5}
+DF<-data.frame(Disability=c("Good","Moderate","Good","Poor"),NIHSS=c(2,10,1,20),Sex=c("M","F","M","M" ))
+
+#create new variable outcome
+DF$outcome=ifelse(DF$Disability %in% c("Good","Moderate"), 0,1)
+DF
+
+```
+
+### Simple function
+
+a function is written by creating name of function, calling on *function* (x) and brackets to define function.
+
+```{r Data-Wrangling-2}
+# function sun
+ArithSum<-function (x) {
+  sum(x)
+}
+
+vector1<-c(1,2,3)
+ArithSum(vector1)
+```
+
+### for loop
+
+```{r Data-Wrangling-2-1}
+vector2<-c(4,5,6)
+
+for (i in vector2){
+  print(i)
+}
+```
+
+Perform math operation using for loop
+
+```{r Data-Wrangling-2-2}
+
+for (i in vector2){
+  m= sum(vector2)/length(vector2)
+}
+
+m
+```
+
+The *next* command can be used to modify the loop. This simple example removes even number
+
+```{r Data-Wrangling-2-3}
+for(i in vector2){
+  if(!i %% 2){
+    next
+  }
+  print(i)
+}
+
+```
+
+Perform a math operation along the columns.
+
+```{r Data-Wrangling-2-4}
+
+A=c(1,2,3)
+B=c(4,5,6)
+df=data.frame(A,B)
+
+output_col <- vector("double", ncol(df))  # 1. output
+for (i in seq_along(df)) {            # 2. sequence
+  output_col[[i]] <- mean(df[[i]])      # 3. body
+}
+output_col
+
+```
+
+Perform a math operation along the rows.
+
+```{r Data-Wrangling-2-5}
+output_row <- vector("double", nrow(df))  # 1. output
+for (i in seq_along(df)) {            # 2. sequence
+  output_row[[i]] <- mean(df[[i]])      # 3. body
+}
+output_row
+
+
+```
+
+### apply, lapply, sapply
+
+#### apply
+
+The *apply* function works on data in array format.
+
+```{r Data-Wrangling-3}
+#sum data across rows ie c(1)
+apply(array1,c(1),sum)
+
+#sum data across columns(2)
+apply(array1,c(2),sum)
+
+#sum data across rows and columns c(1,2)
+apply(array1,c(1,2),sum)
+```
+
+#### lapply
+
+The call *lapply* applies a function to a list. In the section below of medical images the *lapply* function will be used to creates a list of nifti files and which can be opened painlessly with additional call to *readNIfTI*. Here a more simple example is used.
+
+```{r Data-Wrangling-3-1}
+a<-c(1,2,3,4,5,6,7,8)
+lapply(a, function(x) x^3)
+```
+
+#### sapply
+
+The call *sapply* applies a function to a vector, matrix or list. It returns the results in the form of a matrix.
+
+```{r Data-Wrangling-3-2, warning=F}
+a<-c(1,2,3,4)
+sapply(a, function(x) x^2)
+
+```
+
+#### tapply
+
+The *tapply* function applies a function to a subset of the data.
+
+```{r Data-Wrangling-3-3}
+
+dat.array1<-as.data.frame.array(array1)
+dat.array1
+```
+
+```{r Data-Wrangling-3-4}
+dat.array1$V6<- dat.array1$V6 %% 2
+dat.array1$V6
+```
+
+```{r Data-Wrangling-3-4-1}
+tapply(dat.array1$V1, dat.array1$V6, sum) 
+```
+
+The *rapply* function or recursive apply is applied to a list, contingent on the second argument. In this example, the first function is to multiple elements of the list by 2 contingent on the element being numeric.
+
+```{r Data-Wrangling-3-5}
+a<-c(1,2,3.4,D,5, "NA")
+
+rapply(a, function(x) x*2, class="numeric")
+```
+
+### Functional
+
+A functional is a function embedded in a function. Later, we will revisit functional to perform analysis on a list of *nifti* files.
+
+```{r Data-Wrangling-4}
+
+Fou<-lapply(df, function(A) mean(A)/sd(A))
+
+#returns a list
+Fou
+```
+
+The *unlist* function returns a matrix.
+
+```{r Data-Wrangling-4-1}
+
+Fou2<-unlist(lapply(df, function(A) mean(A)/sd(A)))
+
+#returns a matrix
+Fou2
+```
+
+#### Mapply
+
+*Mapply* applies the function over elements of the data.
+
+```{r Data-Wrangling-4-2}
+
+MeanFou<-lapply(df, mean)
+
+MeanFou[]<-Map('/', df, MeanFou)
+
+```
+
+The equivalent code with *lapply* is provided below.
+
+```{r Data-Wrangling-4-3}
+
+MeanFou2<-lapply(df, function(M) M/mean(M))
+
+MeanFou2
+
+```
+
+### Iteration
+
+This is an extension of the discussion on functional programming. Here we will be using *purrr* library and *map* function to apply function to multiple input. First, we use *split* function to partition data.
+
+```{r Data-Wrangling-4-4}
+library(purrr)
+library(dplyr)
+
+ss<-read.csv("./Data-Use/ss150718.csv") 
+ss%>% 
+  select(duplicate, PubYear, TP,FP,FN,TN) |> 
+  split(ss$duplicate) %>% head()
+```
+
+Following on from the splitting of the data, we perform the regression on the split data with *map*.
+
+```{r Data-Wrangling-4-5}
+
+ss %>% select(duplicate, PubYear, TP, FP, FN, TN) %>% mutate(Sensitivity=TP/(TP+FN)) |> 
+  split(ss$duplicate) |>
+  map(\(df) lm(Sensitivity ~ PubYear, data = df))|> 
+  map(summary) 
+
+
+```
+
+We can extend this function to each element of a vector to get the output for the linear regression on the partition data.
+
+```{r Data-Wrangling-4-5-1}
+ss %>% select(duplicate, PubYear, TP, FP, FN, TN) %>% mutate(Sensitivity=TP/(TP+FN)) |> 
+  split(ss$duplicate) |>
+  map(\(df) lm(Sensitivity ~ PubYear, data = df))|> 
+  map(summary) %>%
+  map_dbl("r.squared")
+
+```
+
+#### map characters
+
+The *map* function can be applied to characters. This can be illustrated using the spot sign data
+
+```{r Data-Wrangling-4-5-2}
+
+map2_chr(ss$Authors, ss$PubYear, ~paste(.x, .y, sep=": ")) %>% head()
+```
+
+The characters can be mapped to upper case.
+
+```{r Data-Wrangling-4-5-3}
+library(stringr)
+map2_chr(ss$Authors, ss$PubYear, ~paste(.x, .y, sep=" - ")) %>% 
+  map_chr(~str_to_upper(.)) %>%
+  head()
+```
+
+The *purrr* library has function to *pluck* items from the list or data frame.
+
+```{r Data-Wrangling-4-5-4}
+map2_chr(ss$Authors, ss$PubYear, ~paste(.x, .y, sep=" - ")) %>% 
+  pluck(1) 
+```
+
+## Data storage
+
+Often one assumes that opening Rstudio is sufficient to locate the file and run the analysis. One way of doing this at the console is to click on *Session* tab, then *Set Working Directory* to location of file. Another way of doing this seemlessly is to use the library *here*. It is easy to find the files in your directory using the *list.files()* call.
+
+```{r Data-Wrangling-4-6, echo=F, eval=F}
+
+list.files()
+```
+
+To list only some files use pattern matching.
+
+```{r Data-Wrangling-4-6-1, echo=F, eval=F}
+
+list.files(pattern = "*.Rmd")
+```
+
+We can increase the complexity of pattern matching.
+
+```{r Data-Wrangling-4-6-2}
+#list files matching pattern
+list.files(pattern=".Rmd|*.stan")
+```
+
+### Data frame
+
+Data frame is a convenient way of formatting data in table format. It is worth checking the structure of data. Some libraries prefer to work with data in data frame while others prefer matrix or array structure.
+
+```{r Data-Wrangling-5}
+a<-c(1,2,3)
+b<-c("apple","orange","banana")
+e<-data.frame(a,b)
+rownames(e)
+```
+
+### Excel data
+
+Excel data are stored as csv, xls and xlsx. Csv files can be open in base R using *read.csv* function or using *readr* library and *read_csv function*. I would urge you to get used to manipulating data in R as the codes serve as a way to keep track with the change in data. The original xcel data should not be touched outside of R. A problem with excel data is that its autocorrect function change provenance of genomic data eg SEPT1, MARCH1. SEPT1 is now relabeled as SEPTIN1.
+
+```{r Data-Wrangling-5-1, eval=F}
+A<-read.csv("File.csv")
+
+B<-readr::read_csv ("File.csv")
+```
+
+The *readxl* library can be used to open files ending in xls and xlsx.
+
+```{r Data-Wrangling-5-2, eval=F}
+
+C<-readxl::read_xlsx("File.xlsx",skip=1) #skip first row 
+
+D<-readxl::read_xlsx("File.xlsx",sheet=2) #read data from sheet 2
+```
+
+### Date and time
+
+Date and time can be handle in base R.
+
+```{r Data-Wrangling-6}
+
+#character
+DateofEvent=c("12/03/2005","12/04/2006")
+class(DateofEvent)
+
+```
+
+The *as.Date function* converts character to Date object
+
+```{r Data-Wrangling-6-1}
+
+#convert to Date object
+DateofEvent=as.Date(DateofEvent)
+class(DateofEvent)
+
+```
+
+The library *lubridate* is useful for parsing date data. It is possible to get an overview of the functions of the library by typing *help(package=lubridate)*. Errors with parsing can occur if there are characters in the column containing date data.
+
+```{r Data-Wrangling-6-2}
+library(dplyr)
+
+dfdate<-data.frame("DateofEvent"=c("12/03/2005","12/04/2006",NA),
+                   "Result"=c(4,5,6))
+class(dfdate$DateofEvent)
+dfdate$DateofEvent
+```
+
+The date column appears to be listed as character because of NA. This is easily fixed by filtering NA.
+
+```{r Data-Wrangling-6-3}
+
+dfdate$`Date.of.Event`<-dfdate$DateofEvent
+#remove NA using filter
+dfdate %>% filter(!is.na(DateofEvent))
+
+#re assigning date data type
+dfdate$DateofEvent2<-as.POSIXct(dfdate$DateofEvent)
+dfdate$DateofEvent3<-as.POSIXct(dfdate$`Date.of.Event`)
+class(dfdate$DateofEvent2)
+dfdate$DateofEvent2
+
+
+```
+
+Problem can occur when date and time are located in separate columns. The first issue is that time data is assigned a default date 1899-12-30. This error occurs as the base date in MS Office is 1899-12-30. This issue can be compounded when there are 2 time data eg a patient has stroke onset at 22:00 and is scanned at 02:00. The data become 1899-12-31 22:00 and 1899-12-31 02:00. In this case it implies that scanning occurs before stroke onset. This could have been solved at the data collection stage by having 2 separate date colums. There are several solutions inclusing *ifelse* but care must be taken with this argument. Note that *ifelse* argument convert date time data to numeric class. This can be resolved by embedding *ifelse* statement within *as.Date* argument. This argument requires *origin* argument. The logic argument may fail when the default date differ eg 1904-08 02:00. In this case 1904-02-08 02:00 is greater than 1899-12-31 22:00.
+
+```{r Data-Wrangling-6-4}
+library(lubridate)
+library(tidyverse)
+
+df<-data.frame("Onset_date"=c("2014-03-06","2013-06-09"), "Onset_Time"=c("1899-12-31 08:03:00","1899-12-31 22:00:00"), "Scan_Time"=c("1904-02-08 10:00:00","1899-12-31 02:00:00")) %>% 
+  mutate(
+  #use update argument to reassign year, month and day
+  Scantime=update(ymd_hms(Scan_Time), year=year(ymd(Onset_date)), month=month(ymd(Onset_date)), mday=day(ymd(Onset_date))),
+ 
+  Onsettime=update(ymd_hms(Onset_Time), year=year(ymd(Onset_date)), month=month(ymd(Onset_date)), mday=day(ymd(Onset_date))),
+  
+  Scan_date=ifelse(Onsettime>Scantime,1,0),
+  Scantime=Scantime+Scan_date*hms("24:00:00"),
+  
+ DiffHour=Scantime-Onsettime #minutes
+)
+
+df %>% select(-Scan_date) %>% gt::gt()
+
+
+
+```
+
+In some case, the [origin is 1970-01-01](Gantt%20chart). In this case 1 is 1970-01-02 and 2 is 1970-01-03 and so on. This example was provided in the creation of Gantt chart.
+
+One way of storing data in R format is to save the file as .Rda. This format will ensure that no one can accidentally rewrite or delete a number. For very large data, it's quicker to save as .Rda file than as csv file.
+
+### Foreign data
+
+The foreign library is traditionally use to handle data from *SPSS* (.sav), *Stata* (.dta) and *SAS* (.sas). One should look at the ending in the file to determine the necessary library.
+
+```{r Data-Wrangling-7, eval=FALSE}
+library(foreign)
+#write and read Stata
+write.dta(dfdate,file="./Data-Use/dfdate_temp.dta")
+a<-read.dta("./Data-Use/dfdate_temp.dta")
+a
+```
+
+The *foreign* library can handle older *SAS* files but not the current version. The current version of *SAS* file requires *sas7bdat*. The clue is the file ends in .sas7bdat.
+
+### json format
+
+Json is short for JavaScript object Notification. These files have a hierarchical structured format. The json file is in text format amd can also be examined using *Notepad*. These files can be read using the *RJSONIO* or *rjson* libraries in R. Geojson is a json format with geographical data.
+
+```{r Data-Wrangling-8}
+library(RJSONIO)
+j<-fromJSON("./Data-Use/0411.geojson") #Christionso Island
+j<-lapply(j, function(x) {
+  x[sapply(x,is.null)]<-NA
+  unlist(x)
+})
+k<-as.data.frame(do.call("cbind",j)) #list to data frame
+head(k)
+```
+
+The geojson file can be converted to sf using *geojson_sf* function from *geojsonsf* library.
+
+```{r Data-Wrangling-8-1}
+
+library(geojsonsf)
+
+#Christianso Island
+geojson_sf("./Data-Use/0411.geojson")  %>% mapview::mapview()
+```
+
+## Tidy data
+
+Attention to collection of data is important as it shows the way for performing analysis. In general each row represents on variable and each column represents an attribute of that variables. Sometimes there is a temptation to embed 2 types of attributes into a single column. However, when a column has more than 2 attributes it becomes harder to analyse.
+
+This is an example of non-tidy data.
+
+```{r Data-Wrangling-9}
+df2<-data.frame(Sex=c("Male","Female"), 
+                Test=c("positive 5 negative 5",
+                        " negative 0 negative 10"))
+df2
+```
+
+The above example should be entered this way. This change allows one to group variables by Test status: 'positive' or 'negative'. One can easily perform a t-test here (not recommend in this case as the data contains only 2 rows).
+
+```{r Data-Wrangling-9-1}
+df2<-data.frame(Sex=c("Male","Female"), 
+                `Test Positive` =c(5,0), 
+                `Test Negative`=c(5, 10))
+df2
+```
+
+The below example is illustrate how to collapse columns when using base R.
+
+```{r Data-Wrangling-10}
+
+dfa<-data.frame(City=c("Melbourne","Sydney","Adelaide"),
+                State=c("Victoria","NSW","South Australia"))
+dfa
+```
+
+The data can be collapse using \_paste0\_ function.
+
+```{r Data-Wrangling-10-1}
+
+#collapsing City and State columns and generate new column address
+dfa$addresses<-paste0(dfa$City,",", dfa$State) #separate by comma
+
+dfa$addresses2<-paste0(dfa$City,",", dfa$State,", Australia")
+
+dfa
+```
+
+This example is same as above but uses verbs from *tidyr*. This is useful for collapsing addresses for geocoding.
+
+```{r Data-Wrangling-10-2}
+library(tidyr)
+dfa1<-dfa %>% unite ("new_address",City:State,sep = ",")
+dfa1
+```
+
+Using the data above, let's split the column address
+
+```{r Data-Wrangling-11}
+library(tidyr)
+dfa2<-dfa1 %>% separate(addresses, c("City2", "State2"))
+dfa2
+```
+
+### Factors
+
+There are several types of factors in R: ordered and not ordered. It is important to pay attention to how factors are coded. Sometimes, male is represented as 1 and female as 0. Sometimes, female is represented as 2 as integer encoding. Integer encoding assumes a rank ordering. This discussion may seems trivial but several papers have been retracted in high impact factor journal Jama because of miscoding of the trial assignment 1 and 2 rather than the assignment of 0 and 1. This error led to reversing the results with logistic regression when 2 is exchanged for 0 [@pmid31593277]. This error led to report that an outpatient management program for chronic obstructive pulmonary disease resulted in fewer admissions. Below is an example which can occur when data is transformed into factor and back to number. Note that the coding goes from 0 and 1 to 2 and 1. It has been suggested that the move away from coding data as 1 and 0 was historical and due to the fear that coding with punch card would treat 0 as a missing number and hence the move to coding binary variable as 1 and 2.
+
+In certain analyses, the libraries prefer to use the dependent or outcome variable as binary coding in numeric format such as 1 and 0 eg logistic regression and random forest. The library *e1071* for performing support vector machine prefers the outcome variable as factor.
+
+```{r Data-Wrangling-12}
+library(Stat2Data)
+data("Leukemia") #treatment of leukemia
+
+Leukemia %>% dplyr::glimpse()
+```
+
+The variable Resp is now a factor with levels 0 and 1
+
+```{r Data-Wrangling-12-1-1}
+Leukemia$Resp
+Leukemia$Response.factor<-as.factor(Leukemia$Resp)
+head(Leukemia$Response.factor)
+```
+
+Note in the conversion back to numeric 'dummy' values, the data takes the form 1 and 2. This has changed the dummy values of 0 and 1. It is important to examine the data before running analysis.
+
+```{r Data-Wrangling-12-2}
+Leukemia$Response.numeric<-as.numeric(Leukemia$Response.factor)
+Leukemia$Response.numeric
+```
+
+For variables which are characters but considered as factors, it is necessary to convert to class character before converting to dummy values.
+
+```{r Data-Wrangling-12-3}
+data("BreastCancer", package="mlbench")
+BreastCancer %>% glimpse()
+```
+
+The steps for conversion are illustrated below. Conversion of multiple columns of factors and ordered factors can be done in one step using *lapply* function. This will be described much further below.
+
+```{r Data-Wrangling-12-3-1}
+BreastCancer$Class<-as.character(BreastCancer$Class)
+BreastCancer$Class[BreastCancer$Class=="benign"]<-0
+BreastCancer$Class[BreastCancer$Class=="malignant"]<-1
+BreastCancer$Class<-as.numeric(BreastCancer$Class)
+head(BreastCancer$Class)
+
+```
+
+This illustration describes conversion of a continuous variable into orderly factors.
+
+```{r Data-Wrangling-12-4}
+library(Stat2Data)
+data("Leukemia") #treatment of leukemia
+#partition Age into 8 ordered factors
+Leukemia$AgeCat<-ggplot2::cut_interval(Leukemia$Age, n=8, ordered_result=TRUE)
+class(Leukemia$AgeCat)
+```
+
+### Multiple files
+
+Merging of files can be done using *dplyr* to perform *inner_join*, *outer_join*, *left_join* and *right_join*. Note that this can also be done in base R or using syntax of *data.table*. These files can be joined using *%\>%* operator.
+
+```{r Data-Wrangling-12-5}
+DF1<-data.frame(ID=c(1,2,3),Age=c(20,30,40))
+DF2<-data.frame(ID=c(1,2,3),Sex=c(1,0,0))
+DF3<-data.frame(ID=c(1,2,3), Diabetes=c(1,1,0))
+
+DF <-DF1 %>% left_join(DF2, by="ID") %>% left_join(DF3, by="ID")
+
+
+```
+
+### Tidy evaluation
+
+Data in a dataframe can be summarised with the help of *group_by* function in *dplyr*. The *summarise* function returns 1 row of data per group. The number of observations in each group can be counted using *n()* function.
+
+```{r Data-Wrangling-13}
+# spot sign dataset
+ss<-read.csv("./Data-Use/ss150718.csv")
+
+ss %>% group_by(Country) %>% summarise (Number=n())
+
+
+
+```
+
+We can add more arguments to the *group_by* function
+
+```{r Data-Wrangling-13-1}
+
+ss %>% group_by(Country, Study.type) %>% summarise (Number=n())
+
+```
+
+We can also apply a function across multiple columns with *across*. Here we use *reframe* argument to unlock restriction impose by *group_by*. Here we use *tibble* function to return several output columns.
+
+```{r Data-Wrangling-13-2}
+DR<- function (w,x,y,z){
+  tibble(
+   Sensitivity=round(w/(w+y),2),
+   Specificity=round(z/(z+x),2))
+}
+
+ss %>% group_by(Country, Study.type) %>% 
+  #the output is limted to 6 rows by head argument
+  reframe (across(TP:TN), DR(TP,FP,FN,TN)) %>% head() 
+```
+
+### Pivot wide and long
+
+A variety of different expressions are used to describe data format such as wide and long formats. In some case the distinction between such formats is not clear. The verbs for performing these operations are *pivot_wide*, *pivot_long*. Again *data.table* uses different verbs such as *cast* and *melt*. In general, most regression analyses are performed with data in wide format. In this case each row represents a unique ID. Longitudinal analyses are performed with data in long format. In this format, there are several rows with the same ID. In the next Chapter on Statistics, an example of data generated in wide format and coverted to long format using *plyr*. Here we will demonstrate the use of *tidyr* to pivot loner or wider.
+
+The best way to think about how data should be presented is that data is analyzed according to columns not rows. The data below is extracted from CDC COVID website. Details are given below under Web scraping on how this task was performed.
+
+```{r Data-Wrangling-14, warning=F}
+library(dplyr)
+library(tidyr)
+library(stringr)
+usa<-read.csv("./Data-Use/Covid_bystate_Table130420.csv")
+# for demonstration we will select 3 columns of interest
+usa_long <-usa %>% 
+  select(Jurisdiction,NumberCases31.03.20,NumberCases07.04.20) %>% pivot_longer(-Jurisdiction,names_to = "Date",values_to = "Number.Cases")  
+usa_long$Date <- str_replace(usa_long$Date,"NumberCases","")
+
+#data in wide format
+head(usa %>%select(Jurisdiction,NumberCases31.03.20,NumberCases07.04.20),6) 
+
+#data in long format
+head(usa_long,6) 
+```
+
+## Regular Expressions in Strings
+
+Here is a short tutorial on handling of regular expressions found in strings. We will begin using base R. This section is based on experience trying to clean a data frame containing many words used to describe one disease or one drug.
+
+### Base R
+
+```{r Data-Wrangling-15}
+#create example dataframe
+df<-data.frame(
+  drug=c("valium 1mg","verapamil sr","betaloc zoc","tramadol","valium (diazepam)"),
+  infection=c("pneumonia","aspiration pneumonia","tracheobronchitis","respiratory tract infection","respiratory.tract.infection"))
+df
+```
+
+Now that we have a data frame, we can use pattern matching to replace part of phrase. This step can be done simply using *gsub* command. First create a list so that the computer searches the phrases in the list.
+
+```{r Data-Wrangling-15-1}
+#create list to remove phrase
+redun=c("1mg", "zoc", "sr")
+pat=paste0("\\b(",paste0(redun,collapse = "|"),")\\b")
+df$drug1<-gsub(pat,"",df$drug)
+df$drug1
+#create list to remove phrase
+redunc1=c("respiratory tract infection", "tracheobronchitis", "aspiration")
+pat=paste0("\\b(",paste0(redunc1,collapse = "|"),")\\b")
+df$infection1<-gsub(pat,"",df$infection)
+df$infection1
+```
+
+### Metacharacters
+
+This section deals with meta-characterers. Examples of meta-characters include \$ . + \* ? \^ () {} \[\]. These meta-characters requires the double back slashes \\.
+
+```{r Data-Wrangling-15-2}
+#create list to remove phrase
+redun=c("1mg", "zoc", "sr")
+pat=paste0("\\b(",paste0(redun, collapse = "|"),")\\b")   
+df$drug2<-gsub(pat,"",df$drug)
+
+#[a-z] indicates any letter
+#[a-z]+ indicates any letter and those that follow the intial letter
+df$drug2<-gsub("\\(|[a-z]+\\)","",df$drug2)
+df$drug2
+```
+
+Back to our data frame df, we want to remove or change the different words accounting for pneumonia.
+
+```{r Data-Wrangling-15-3}
+redunc=c("\\.")
+redunc1=c("respiratory tract infection", "tracheobronchitis", "aspiration")
+pat=paste0("\\b(",paste0(redunc,collapse = "|"),")\\b")
+df$infection2<-gsub(pat," ",df$infection)
+pat=paste0("\\b(",paste0(redunc1,collapse = "|"),")\\b")
+df$infection2<-gsub(pat," ",df$infection2)
+df$infection2
+```
+
+### stringr
+
+The following examples are taken from excel after conversion from pdf. In the process of conversion errors were introduced in the conversion from pdf to excel. A full list of the options available can be found at <https://stringr.tidyverse.org/articles/regular-expressions.html>
+
+```{r Data-Wrangling-16}
+library(stringr)
+#error introduced by double space 
+a<-c("8396 (7890 to 8920)","6 301 113(6 085 757 to 6 517 308)",
+     "4 841 208 (4 533 619 to 5 141 654)",
+     "1 407 701 (127 445 922 to 138 273 863)",
+     "4 841 208\n(4 533 619 to\n5 141 654)")
+
+b<-str_replace (a, "\\(c.*\\)","")
+
+#this is a complex example to clean and requires several steps. Note that the original data in the list a is now assigned to b. 
+b<-str_replace(a,"\n","") %>% 
+  #remove (
+  str_replace("\\(.*","") %>%
+  str_replace("\n.*","") %>%
+  #remove )
+  str_replace("\\)","") %>%
+  #remove empty space
+  str_replace("\\s","") %>%
+  str_replace("\\s","")%>% as.numeric()
+b
+```
+
+Another example. This time the 2 numbers in the column are separated by a slash sign. Supposed you want to keep the denominator. The first remove the number before the slash sign. The \_\*\_ metacharacter denotes the action occurs at the end.
+
+```{r Data-Wrangling-17}
+df.d<-data.frame(seizure.rate=c("59/90", "90/100", "3/23"))
+df.d$seizure.number<-str_replace(df.d$seizure.rate,"[0-9]*","") 
+df.d$seizure.number
+```
+
+Now combine with the next step to remove the slash sign.
+
+```{r Data-Wrangling-17-1}
+#We used [0-9] to denote any number from 0 to 9. For text, one can use [A-Z].
+df.d$seizure.number<-str_replace(df.d$seizure.rate,"^[0-9]*","")%>%
+  str_replace("/","\\")
+df.d$seizure.number
+```
+
+Removing the denominator requires a different approach. First remove the last number then the slash sign.
+
+```{r Data-Wrangling-17-2}
+df.d$case<-str_replace(df.d$seizure.rate,"/[0-9]*"," ")
+df.d$case
+```
+
+The example below has several words mixed in numeric vector columns. The words are a mixture of upper and lower cases. Note that "NA" is treated as a word character while *NA* is treated as Not Available by R. This recognition is important as removing them requires different actions. Character "NA" can be removed by *str_replace* while *NA* requires *is.na* operator.
+
+```{r Data-Wrangling-18}
+A<-c(1,2,3,"NA",4,"no COW now")
+B<-c(1,2,NA,4,"NA","check")
+C<-c(1,"not now",2,3, NA ,5)
+
+D<-data.frame(A,B,C) 
+
+#str_replace on one column
+D$A1<-str_replace(D$A,"[A-Z]+","") %>% str_replace("[a-z]+","")
+
+#change to lower case
+D$A2<-str_to_lower(D$A) %>% str_replace("[a-z]+","")
+
+#remove space before replacement
+D$A3<-str_to_lower(D$A) %>% str_replace("\\s+","") %>% str_replace("[a-z]+","")
+
+#note that this action does not remove the third word
+D$A4<-str_to_lower(D$A) %>% str_replace("\\s","") %>% str_replace("[a-z]+","")
+
+#repeat removal of empty space
+D$A5<-str_to_lower(D$A) %>% str_replace("\\s","") %>% 
+  str_replace("\\s","") %>%  str_replace("[a-z]+","")
+
+#apply str_replace_all rather than repeat
+D$A6<-str_to_lower(D$A) %>% str_replace_all("\\s","") %>% 
+    str_replace("[a-z]+","")
+
+#now combine into vector. Note the use of c to combine the vector and replace 
+#the comma with equal sign
+D$A7<-str_to_lower(D$A) %>%
+ str_replace_all(c("\\s"="","[a-z]+"=""))
+
+D
+```
+
+The lessons from above can be combine in when creating data frame. The *mutate_if* function enable multiple columns to be changed. One problem to handle adding multiple columns which contain *NA* is the use of *rowSums* and *dplyr::select*. These examples are illustrated below.
+
+```{r Data-Wrangling-19}
+#use the mutate function 
+
+E<-data.frame(A,B,C) %>%
+  mutate (A=str_to_lower(A) %>% str_replace_all(c("\\s"="","[a-z]+"="")),
+          B=str_to_lower(B) %>%str_replace_all(c("\\s"="","[a-z]+"="")),
+          C=str_to_lower(C) %>%str_replace_all(c("\\s"="","[a-z]+"="")))%>%
+  
+  #change character columns to numeric
+  mutate_if(is.character, as.numeric)%>%
+  
+  #add across columns and avoid NA
+  mutate(ABC=rowSums(dplyr::select(.,A:C),na.rm = T))
+```
+
+Another example of NA creating issues with *sum* in mutate is provided below. Here, the function *rowwise* from *dplyr* can be used to emphasise the operation across rows.
+
+```{r Data-Wrangling-19-1, warning=F}
+
+df<-data.frame(Mon_SBP=c(160,NA,180),Tues_SBP=c(0,0,150),
+               Wed_SBP=c(NA,130,125)) %>%
+  #error from NA
+  rowwise %>%
+  mutate(SBP=ifelse(sum(Mon_SBP>140 & Tues_SBP>120, 
+                        Tues_SBP>100 & Wed_SBP>120, 
+                        Mon_SBP>100 & Wed_SBP>115, na.rm=T)>1.5,1,0))
+
+
+df
+          
+
+
+```
+
+Sometimes, you may only want to keep the number and ignore the words in the column. This can be done using the *str_extract* function.
+
+```{r Data-Wrangling-20, warning=F}
+
+df.e<-data.frame(disability=c("1 - No significant disability despite symptoms; able to carry out all usual duties and activities","5 - Severe disability, bedridden, incontinent and requiring constant nursing care and attention","
+1 - No significant disability despite symptoms; able to carry out all usual 
+duties and activities"))
+df.e$disability2<-str_extract(df.e$disability,"\\w") #extract number
+```
+
+## PDF to xcel
+
+Sometimes data from public government sites come in PDF form instead of excel. Conversion from pdf to excel or text can be difficult especially with special character eg Danish. There are several libraries for doing this: *pdftables* (require API key) and *pdftools*. The example below uses *pdftools*. available at <https://docs.ropensci.org/pdftools/.> The document is the 2018 [Danish Stroke Registry](Danish%20Stroke%20Registry) report. The *tabulizer* package is excellent for converting table data. However, *tabulizer* package depends on *rJava* and requires deft handling. The *PDE* libray has user interface for performing data extraction from pdf.
+
+```{r Data-Wrangling-21}
+library(pdftools)
+
+#Danish stroke registry
+txt<-pdf_text("./Data-Use/4669_dap_aarsrapport-2018_24062019final.pdf")
+
+#browse data page 13+4 filler pages
+cat(txt[17]) 
+
+screenshot13<-
+  pdf_render_page("./Data-Use/4669_dap_aarsrapport-2018_24062019final.pdf", 
+                  page =17)
+
+png::writePNG(screenshot13, "./Data-Use/Danish-Stroke-page13.png")
+
+knitr::include_graphics("./Data-Use/Danish-Stroke-page13.png")
+```
+
+### Scanned text or picture
+
+Importing data from scanned text will require use of Optical Character Recognition (OCR). The *tesseract* library provides an R interface for OCR. In the example below, a picture is taken from same CDC website containing mortality data (<https://www.cdc.gov/coronavirus/2019-ncov/covid-data/covidview/04102020/> nchs-data.html). The screenshot of this website was then cleaned in *paint*. The data is available in the Data-Use folder.
+
+```{r Data-Wrangling-22}
+library(tesseract)
+eng <- tesseract("eng") #english
+text <- tesseract::ocr("./Data-Use/Covid_PNG100420.png", engine = eng)
+cat(text)
+```
+
+## Web scraping
+
+The readers may ask why web scraping for healthcare. A pertinent example related to COVID-19 data is provided below. The library *rvest* is helpful at scraping data from an internet page. The *rvest* library assumes that web contents have xml document-tree representation. The different options available for web scraping with *rvest* are available at the website <https://rvest.tidyverse.org/reference/.> The user can use CSS selectors to scrape content. The library *Rselenium* is also useful for web scraping. For dynamic web page, the library *CasperJS* library does a better job especially if the data contain embedded java script.
+
+The library *cdccovidview* provides access to the CDC website on COVID-19. In the example below, we will try to this manually. Data from CDC website on COVID-19 is downloaded, cleaned and saved in csv format. It is important to pay attention to the data. The first row contains header and is removed. There are several columns with commas. These commas can be removed using the exercises above. Further the data is updated on weekly basis. As such the data needs to be converted into a date time format using *lubridate*.
+
+```{r 02-Data-Wrangling-23}
+library(rvest)
+library(tidyverse)
+#assign handle to web page accessed 12/4/20
+#cdc<-read_html("https://www.cdc.gov/coronavirus/2019-ncov/covid-data/
+#               covidview/04102020/nchs-data.html")
+# scrape all div tags
+#html_tag <- cdc %>% html_nodes("div")
+# scrape header h1 tags
+#html_list<-html_tag %>% html_nodes("h1") %>% html_text()
+#there is only one table on this web page
+#Table1<- cdc %>% html_node("table") %>% html_table(fill = TRUE)
+#Table1 has a header row
+#Table1<-Table1[-1,]
+#The data in the Total Deaths column has a comma 
+#Table1$Total.Deaths<-as.numeric(gsub(",","",Table1$`Total Deaths`))
+#now combine the year and week column to Date
+#Table1$Date<-lubridate::parse_date_time(paste(Table1$Year, Table1$Week, 'Mon', sep="/"),'Y/W/a')
+#there are still commas remaining in some columns. This is a useful exercise for the reader. A solution is provided in the next example.  
+#write.csv(Table1,file="./Data-Use/Covid_Table100420.csv")
+```
+
+The next example is from the CDC COVID-19 website. It poses a different challenges as there are several columns with the same names. In this case we will rename the column by index. There are several columns containing commas. Rather than removing column by column we will write a function with lapply to do it over the table. the apply function returns a matrix whereas lapply returns a dataframe. There is one column containing percentage enclosed in a bracket. This can be removed using the example above on metacharacter ie using doule back slash in front of bracket and again at close of bracket.
+
+```{r 02-Data-Wrangling-24}
+library(rvest)
+library(tidyverse)
+cdc<-
+read_html("https://www.cdc.gov/mmwr/volumes/69/wr/mm6915e4.htm?s_cid=mm6915e4_w")
+
+# scrape all div tags
+html_tag <- cdc %>% html_nodes("div")
+# scrape header h1 tags
+html_list<-html_tag %>% html_nodes("h1") %>% html_text()
+#there is only one table on this web page
+Table2<- cdc %>% html_node("table") %>% html_table(fill = TRUE)
+#first row is header
+names(Table2) <- as.matrix(Table2[1, ])
+Table2<-Table2[-c(1:2,55),]#rows 1 and 2 are redundant
+#rename the columns by index 
+names(Table2)[2] <-"NumberCases31.03.20"
+names(Table2)[3]<-"CumulativeIncidence31.03.20"
+names(Table2)[4]<-"NumberCases07.04.20"
+names(Table2)[5]<-"NumberDeath07.04.20"
+names(Table2)[6]<-"CumulativeIncidence07.04.20"
+#rather than removing column by column we will write a function with lapply to remove commas over the table. the apply function returns a matrix whereas lapply returns a dataframe.
+Table2<-as.data.frame(lapply(Table2, function(y) gsub(",", "", y))) 
+Table2<-as.data.frame(lapply(Table2, function(x)
+  gsub("\\(|[0-9]+\\)","",x)))
+#write.csv(Table2,file="./Data-Use/Covid_bystate_Table130420.csv")
+```
+
+# Data simulation
+
+Data simulation is an important aspects of data science. The example below is taken from our experience trying to simulate data from recent clot retrieval trials in stroke [@pmid25517348] [@pmid25671797]. Simulation is performed using *simstudy* library.
+
+```{r Data-Wrangling-25, warning=F}
+library (simstudy) 
+library(tidyverse)  
+
+#T is Trial 
+def <- defData(varname = "T", dist = "binary", formula = 0.5)  
+
+#early neurological improvement (ENI) .37 in TPA and .8 in ECR #baseline NIHSS 13 in TPA and 17 in ECR  
+
+def <- defData(def, varname = "ENI", dist = "normal", formula = .8-.53*T, variance = .1)  
+
+#baseline NIHSS 13 in TPA and 17 in ECR 
+
+def <- defData(def, varname = "Y1", dist = "normal", formula=13, variance = 1)  
+
+def <- defData(def, varname = "Y2", dist = "normal", formula = "Y1*ENI - 5 * T >5",variance = 1)  
+
+def <- defData(def, varname = "Y3", dist = "normal", formula = "Y2- 4*T>2",variance = 1)  
+
+def <- defData(def, varname = "Y4", dist = "normal", formula = "Y3- 2*T>0", variance = 1)  
+
+#male 
+def <- defData(def,varname = "Male", dist = "binary", formula = 0.49*T)  #diabetes .23 in TPA and .06 in ECR 
+
+def <- defData(def,varname = "Diabetes", dist = "binary", formula = .23-.17*T)  
+
+#HT .66 TPA vs .6 ECR 
+def <- defData(def,varname = "HT", dist = "binary", formula = .66-.06*T)  
+
+#generate data frame 
+dtTrial <- genData(500, def)  
+#define parameter for mRS   #Add conditional column with field name "mRS"    
+
+dtTime <- addPeriods(dtTrial, nPeriods = 4, idvars = "id",              timevars = c("Y1", "Y2", "Y3","Y4"), timevarName = "Y") 
+
+dtTime  #check  that 2 groups are similar at start but not at finish 
+
+t.test(Y1~T,data=dtTrial) 
+t.test(Y4~T,data=dtTrial) 
+t.test(Male~T,data=dtTrial)  
+
+#putting the 4 time periods together - long format 
+
+dtTime <- addPeriods(dtTrial, nPeriods = 3, idvars = "id", timevars = c("Y1", "Y2", "Y3","Y4"), timevarName = "Y")  
+
+#summarise data using group_by 
+
+dtTime2<-dtTime %>%   group_by(period, T) %>%   
+  summarise(meanY=mean(Y),             
+            sdY=sd(Y),             
+            upperY=meanY+sdY,             
+            lowerY=meanY-sdY)    
+
+#write.csv(dtTime, file="./Data-Use/dtTime_simulated.csv") 
+#write.csv(dtTrial, file="./Data-Use/dtTrial_simulated.csv")}
+```
